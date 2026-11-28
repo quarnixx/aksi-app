@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #FFFFFF;
@@ -65,6 +66,7 @@
       min-height: 100vh;
       transition: background 0.2s, color 0.2s;
       padding-bottom: 48px;
+      overflow-x: hidden;
     }
 
     svg.ico {
@@ -81,19 +83,20 @@
     .container {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 20px 18px;
+      padding: 18px 14px;
     }
 
     .desktop-grid-2 {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 16px;
+      gap: 14px;
       align-items: stretch;
     }
 
     .grid-col {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .grid-col > .duo-card:last-child,
@@ -130,7 +133,7 @@
     .ach-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 10px;
     }
 
     @media (min-width: 769px) {
@@ -151,6 +154,7 @@
       }
       .ach-grid {
         grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
       }
       .span-full { grid-column: 1 / -1; }
     }
@@ -160,7 +164,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 20px;
+      gap: 6px;
+      padding: 8px 12px;
       background: var(--surface);
       border-bottom: 2px solid var(--border);
       position: sticky;
@@ -171,49 +176,59 @@
     .brand-btn {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       background: transparent;
       border: 2px solid transparent;
-      padding: 4px 10px 4px 4px;
-      border-radius: 14px;
+      padding: 3px 6px 3px 2px;
+      border-radius: 12px;
       cursor: pointer;
       color: var(--text);
       transition: background 0.15s, border-color 0.15s;
+      flex-shrink: 0;
     }
     .brand-btn:hover { background: var(--surface-2); border-color: var(--border); }
 
     .brand-logo-wrap {
-      width: 38px;
-      height: 38px;
+      width: 32px;
+      height: 32px;
       background: transparent;
       display: grid;
       place-items: center;
       overflow: visible;
+      flex-shrink: 0;
     }
     .brand-logo-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
     .brand-title {
       font-weight: 900;
-      font-size: 24px;
-      letter-spacing: -0.6px;
+      font-size: 20px;
+      letter-spacing: -0.5px;
       color: var(--accent);
       line-height: 1;
     }
 
-    .brand-hint { color: var(--text-muted); display: flex; align-items: center; margin-left: 2px; }
+    .brand-hint { color: var(--text-muted); display: flex; align-items: center; }
 
-    .stats { display: flex; align-items: center; gap: 8px; }
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 1;
+      min-width: 0;
+    }
 
     .stat-chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 9px;
-      border-radius: 12px;
+      gap: 3px;
+      padding: 4px 6px;
+      border-radius: 10px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 12.5px;
       color: var(--text);
+      white-space: nowrap;
     }
+    .stat-chip svg.ico { width: 16px; height: 16px; }
     .stat-chip.streak { color: var(--orange); }
     .stat-chip.gems { color: var(--blue); }
     .stat-chip.xp { color: var(--accent); }
@@ -225,16 +240,30 @@
       border: 2px solid var(--border);
       border-bottom-width: 4px;
       color: var(--text-muted);
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
       cursor: pointer;
       display: grid;
       place-items: center;
       transition: all 0.1s;
+      flex-shrink: 0;
     }
+    .icon-square svg.ico { width: 17px; height: 17px; }
     .icon-square:hover { background: var(--surface-2); color: var(--text); }
     .icon-square:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    @media (min-width: 769px) {
+      header { padding: 10px 20px; gap: 10px; }
+      .brand-btn { gap: 10px; padding: 4px 10px 4px 4px; }
+      .brand-logo-wrap { width: 38px; height: 38px; }
+      .brand-title { font-size: 24px; }
+      .stats { gap: 8px; }
+      .stat-chip { gap: 5px; padding: 6px 9px; font-size: 14px; }
+      .stat-chip svg.ico { width: 20px; height: 20px; }
+      .icon-square { width: 38px; height: 38px; }
+      .icon-square svg.ico { width: 20px; height: 20px; }
+    }
 
     /* Левое меню */
     .sidebar-backdrop {
@@ -338,17 +367,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 12px 18px;
+      gap: 6px;
+      padding: 11px 16px;
       border-radius: 14px;
       border: 2px solid transparent;
       border-bottom-width: 4px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
       transition: transform 0.08s, border-bottom-width 0.08s, background 0.15s;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       width: 100%;
     }
 
@@ -401,8 +430,8 @@
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
     }
 
     .unit-banner {
@@ -410,38 +439,54 @@
       border: 2px solid var(--accent-dark);
       border-bottom-width: 5px;
       border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 16px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
     }
     .unit-kicker {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
       opacity: 0.9;
       margin-bottom: 2px;
     }
-    .unit-title { font-size: 21px; font-weight: 900; line-height: 1.2; }
+    .unit-title { font-size: 18px; font-weight: 900; line-height: 1.2; }
+    .unit-add-btn {
+      width: auto !important;
+      padding: 9px 12px !important;
+      font-size: 11.5px !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 769px) {
+      .duo-card { padding: 18px; margin-bottom: 16px; }
+      .unit-banner { padding: 16px 18px; margin-bottom: 16px; }
+      .unit-kicker { font-size: 12px; }
+      .unit-title { font-size: 21px; }
+      .unit-add-btn { padding: 10px 14px !important; font-size: 12px !important; }
+      .btn { padding: 12px 18px; font-size: 14px; gap: 8px; }
+    }
 
     /* Блок преимуществ Aksi */
     .perks-card {
       background: var(--surface-2);
       border: 2px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
     .perks-head {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -461,32 +506,40 @@
     .perk-pill {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 11px;
-      padding: 9px 10px;
-      font-size: 12.5px;
+      padding: 8px 9px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--text);
+      line-height: 1.25;
     }
     .perk-pill svg.ico {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       color: var(--accent);
+    }
+
+    @media (min-width: 769px) {
+      .perks-card { padding: 16px; margin-bottom: 16px; }
+      .perks-head { font-size: 13px; }
+      .perk-pill { padding: 9px 10px; font-size: 12.5px; gap: 7px; }
+      .perk-pill svg.ico { width: 16px; height: 16px; }
     }
 
     /* Акси + облачко */
     .axi-row {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 16px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .axi-mascot {
-      width: 88px;
-      height: 88px;
+      width: 74px;
+      height: 74px;
       flex-shrink: 0;
       background: transparent;
       display: grid;
@@ -502,22 +555,29 @@
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: 16px;
-      padding: 12px 15px;
-      font-size: 15px;
+      padding: 11px 13px;
+      font-size: 13.5px;
       font-weight: 700;
-      line-height: 1.4;
+      line-height: 1.38;
     }
     .speech-bubble::before {
       content: "";
       position: absolute;
-      left: -9px;
+      left: -8px;
       top: 50%;
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       background: var(--surface);
       border-left: 2px solid var(--border);
       border-bottom: 2px solid var(--border);
       transform: translateY(-50%) rotate(45deg);
+    }
+
+    @media (min-width: 769px) {
+      .axi-row { gap: 14px; margin-bottom: 16px; }
+      .axi-mascot { width: 88px; height: 88px; }
+      .speech-bubble { padding: 12px 15px; font-size: 15px; }
+      .speech-bubble::before { left: -9px; width: 14px; height: 14px; }
     }
 
     @keyframes axiJump {
@@ -537,7 +597,7 @@
 
     /* Прогресс-бар */
     .duo-bar-track {
-      height: 16px;
+      height: 14px;
       background: var(--border);
       border-radius: 99px;
       overflow: hidden;
@@ -565,7 +625,7 @@
     .goal-row {
       display: flex;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--text-muted);
       margin-bottom: 7px;
@@ -574,23 +634,23 @@
     .week-strip {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 14px;
-      padding-top: 14px;
+      gap: 4px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 2px solid var(--border);
     }
     .day-dot {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
-      font-size: 12px;
+      gap: 4px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--text-muted);
     }
     .day-circle {
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: var(--surface-2);
       border: 2px solid var(--border);
@@ -598,14 +658,24 @@
       place-items: center;
       color: var(--orange);
     }
+    .day-circle svg.ico { width: 14px; height: 14px; }
     .day-circle.done { background: rgba(255, 150, 0, 0.16); border-color: var(--orange); }
     .day-circle.today { border-color: var(--accent); }
+
+    @media (min-width: 769px) {
+      .duo-bar-track { height: 16px; }
+      .goal-row { font-size: 13px; }
+      .week-strip { gap: 6px; margin-top: 14px; padding-top: 14px; }
+      .day-dot { gap: 5px; font-size: 12px; }
+      .day-circle { width: 30px; height: 30px; }
+      .day-circle svg.ico { width: 16px; height: 16px; }
+    }
 
     /* Квесты дня */
     .quest-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       padding: 9px 0;
       border-bottom: 2px solid var(--border);
     }
@@ -613,9 +683,9 @@
     .quest-item:first-child { padding-top: 0; }
 
     .quest-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: var(--surface-2);
       border: 2px solid var(--border);
       color: var(--accent);
@@ -623,32 +693,34 @@
       place-items: center;
       flex-shrink: 0;
     }
+    .quest-icon svg.ico { width: 18px; height: 18px; }
     .quest-icon.done {
       background: var(--accent-soft);
       border-color: var(--accent);
     }
-    .quest-info { flex: 1; }
+    .quest-info { flex: 1; min-width: 0; }
     .quest-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
     }
-    .quest-reward { color: var(--orange); font-size: 12px; font-weight: 900; white-space: nowrap; }
+    .quest-reward { color: var(--orange); font-size: 11.5px; font-weight: 900; white-space: nowrap; }
     .quest-reward.done { color: var(--accent); }
 
     .chest-banner {
       margin-top: 12px;
-      padding: 12px 14px;
+      padding: 11px 12px;
       border-radius: 14px;
       border: 2px solid var(--border);
       background: var(--surface-2);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .chest-banner.ready {
       border-color: var(--gold-dark);
@@ -656,18 +728,26 @@
     }
 
     .section-title {
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 900;
-      margin: 20px 0 12px;
+      margin: 18px 0 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
+    @media (min-width: 769px) {
+      .quest-item { gap: 12px; }
+      .quest-icon { width: 38px; height: 38px; }
+      .quest-title { font-size: 13px; }
+      .quest-reward { font-size: 12px; }
+      .section-title { font-size: 19px; margin: 20px 0 12px; }
+    }
+
     /* Формы */
     label {
       display: block;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       margin-bottom: 6px;
       color: var(--text-muted);
@@ -677,12 +757,12 @@
 
     input[type="text"], input[type="number"], textarea, select {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 12px;
       border: 2px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       margin-bottom: 14px;
       outline: none;
@@ -694,21 +774,22 @@
     select.goal-select {
       appearance: none;
       -webkit-appearance: none;
-      width: 132px;
+      width: 124px;
       margin: 0;
-      padding: 11px 38px 11px 16px;
+      padding: 10px 34px 10px 14px;
       border-radius: 14px;
       border: 2px solid var(--border);
       border-bottom-width: 3px;
       background-color: var(--surface-2);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23607366' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 13px center;
-      background-size: 16px 16px;
+      background-position: right 12px center;
+      background-size: 15px 15px;
     }
     [data-theme="dark"] select.goal-select {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23AFAFAF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
@@ -758,14 +839,14 @@
     .search-wrap { position: relative; margin-bottom: 14px; }
     .search-wrap input#deck-search {
       margin-bottom: 0;
-      padding: 12px 14px 12px 44px;
+      padding: 11px 14px 11px 42px;
       background: var(--surface-2);
       line-height: 1.3;
     }
     .search-wrap input#deck-search:focus { background: var(--surface); }
     .search-icon {
       position: absolute;
-      left: 14px;
+      left: 13px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
@@ -780,7 +861,7 @@
       border: 2.5px dashed var(--border-strong);
       border-radius: 16px;
       background: var(--surface-2);
-      padding: 28px 18px;
+      padding: 24px 16px;
       text-align: center;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s, transform 0.15s;
@@ -792,8 +873,8 @@
     }
     .drop-zone.dragover { transform: scale(1.01); }
     .drop-zone-icon {
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       margin: 0 auto 10px;
       border-radius: 14px;
       background: var(--surface);
@@ -802,8 +883,8 @@
       display: grid;
       place-items: center;
     }
-    .drop-zone-title { font-size: 16px; font-weight: 900; margin-bottom: 4px; color: var(--text); }
-    .drop-zone-sub { font-size: 13px; font-weight: 700; color: var(--text-muted); line-height: 1.45; }
+    .drop-zone-title { font-size: 15px; font-weight: 900; margin-bottom: 4px; color: var(--text); }
+    .drop-zone-sub { font-size: 12.5px; font-weight: 700; color: var(--text-muted); line-height: 1.45; }
 
     .format-badges {
       display: flex;
@@ -855,7 +936,7 @@
       border: 2px solid var(--border);
       border-bottom-width: 4px;
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 14px;
     }
     .deck-head {
@@ -865,11 +946,11 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .deck-left { display: flex; gap: 12px; align-items: center; }
+    .deck-left { display: flex; gap: 11px; align-items: center; min-width: 0; }
     .deck-icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       background: var(--accent-soft);
       border: 2px solid var(--accent);
       color: var(--accent-dark);
@@ -879,16 +960,26 @@
     }
     [data-theme="dark"] .deck-icon-box { color: var(--accent); }
 
-    .deck-title { font-size: 17px; font-weight: 900; margin: 0 0 2px; }
-    .deck-meta { font-size: 13px; color: var(--text-muted); font-weight: 700; }
-    .deck-progress { margin-bottom: 14px; }
+    .deck-title { font-size: 16px; font-weight: 900; margin: 0 0 2px; word-break: break-word; }
+    .deck-meta { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .deck-progress { margin-bottom: 12px; }
 
     .deck-actions {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
     }
-    .deck-actions .btn { padding: 10px 6px; font-size: 12px; }
+    .deck-actions .btn { padding: 9px 4px; font-size: 11px; letter-spacing: 0.3px; }
+
+    @media (min-width: 769px) {
+      .deck-card { padding: 16px; }
+      .deck-left { gap: 12px; }
+      .deck-icon-box { width: 48px; height: 48px; border-radius: 14px; }
+      .deck-title { font-size: 17px; }
+      .deck-meta { font-size: 13px; }
+      .deck-actions { gap: 8px; }
+      .deck-actions .btn { padding: 10px 6px; font-size: 12px; letter-spacing: 0.5px; }
+    }
 
     .icon-btn {
       background: var(--surface);
@@ -909,12 +1000,12 @@
     .gamma-picker {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 14px;
     }
     .gamma-opt {
       aspect-ratio: 1;
-      border-radius: 12px;
+      border-radius: 11px;
       border: 2px solid var(--border);
       background: var(--surface);
       color: var(--text-muted);
@@ -923,6 +1014,7 @@
       place-items: center;
       transition: all 0.12s;
     }
+    .gamma-opt svg.ico { width: 17px; height: 17px; }
     .gamma-opt:hover { color: var(--text); background: var(--surface-2); }
     .gamma-opt.selected {
       border-color: var(--accent);
@@ -938,19 +1030,19 @@
       margin-bottom: 16px;
     }
     .subtab {
-      padding: 11px;
+      padding: 10px 8px;
       border-radius: 12px;
       border: 2px solid var(--border);
       border-bottom-width: 4px;
       background: var(--surface);
       color: var(--text-muted);
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       text-transform: uppercase;
     }
     .subtab.active {
@@ -961,18 +1053,18 @@
     [data-theme="dark"] .subtab.active { color: var(--accent); }
 
     /* Профиль + редактор аватарки */
-    .profile-header-card { display: flex; align-items: center; gap: 18px; }
+    .profile-header-card { display: flex; align-items: center; gap: 14px; }
     .avatar-edit-wrap { position: relative; flex-shrink: 0; }
 
     .profile-avatar-btn {
       position: relative;
-      width: 82px;
-      height: 82px;
+      width: 72px;
+      height: 72px;
       padding: 0;
       border-radius: 50%;
       background: var(--accent);
       color: #FFF;
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 900;
       display: grid;
       place-items: center;
@@ -981,6 +1073,11 @@
       cursor: pointer;
     }
     .profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    @media (min-width: 769px) {
+      .profile-header-card { gap: 18px; }
+      .profile-avatar-btn { width: 82px; height: 82px; font-size: 32px; }
+    }
 
     .avatar-hover-overlay {
       position: absolute;
@@ -1039,15 +1136,15 @@
       border-bottom-width: 5px;
       color: #FFFFFF;
       border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 16px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .league-badge {
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       border-radius: 14px;
       background: rgba(255,255,255,0.22);
       display: grid;
@@ -1058,45 +1155,56 @@
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .stat-tile {
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
     .stat-tile-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: var(--surface-2);
       color: var(--accent);
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
-    .stat-tile-val { font-size: 19px; font-weight: 900; line-height: 1.1; }
-    .stat-tile-lbl { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .stat-tile-val { font-size: 17px; font-weight: 900; line-height: 1.1; }
+    .stat-tile-lbl { font-size: 11.5px; color: var(--text-muted); font-weight: 700; }
+
+    @media (min-width: 769px) {
+      .league-card { padding: 16px 18px; margin-bottom: 16px; gap: 14px; }
+      .league-badge { width: 52px; height: 52px; }
+      .stats-grid { gap: 12px; margin-bottom: 16px; }
+      .stat-tile { padding: 14px; gap: 12px; }
+      .stat-tile-icon { width: 40px; height: 40px; border-radius: 12px; }
+      .stat-tile-val { font-size: 19px; }
+      .stat-tile-lbl { font-size: 12px; }
+    }
 
     .shop-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 12px 0;
       border-bottom: 2px solid var(--border);
     }
     .shop-item:last-child { border-bottom: none; padding-bottom: 0; }
     .shop-item:first-child { padding-top: 0; }
-    .shop-left { display: flex; align-items: center; gap: 12px; }
+    .shop-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .shop-icon {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
       background: var(--surface-2);
       border: 2px solid var(--border);
@@ -1110,7 +1218,7 @@
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: 16px;
-      padding: 14px 10px;
+      padding: 13px 9px;
       text-align: center;
       opacity: 0.48;
       transition: transform 0.15s;
@@ -1121,8 +1229,8 @@
       background: var(--accent-soft);
     }
     .ach-icon {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       margin: 0 auto 8px;
       border-radius: 12px;
       background: var(--surface);
@@ -1131,48 +1239,48 @@
       place-items: center;
       border: 2px solid var(--border);
     }
-    .ach-name { font-size: 13.5px; font-weight: 900; }
-    .ach-desc { font-size: 11.5px; color: var(--text-muted); font-weight: 700; margin-top: 3px; line-height: 1.3; }
+    .ach-name { font-size: 13px; font-weight: 900; }
+    .ach-desc { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-top: 3px; line-height: 1.3; }
 
     /* Настройки */
     .setting-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 0;
+      padding: 13px 0;
       border-bottom: 2px solid var(--border);
       gap: 12px;
     }
     .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
     .setting-row:first-child { padding-top: 0; }
-    .setting-title { font-size: 15px; font-weight: 800; }
-    .setting-sub { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+    .setting-title { font-size: 14.5px; font-weight: 800; }
+    .setting-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 
     .sticker-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
       margin-top: 12px;
     }
     .sticker-slot {
       border: 2px dashed var(--border);
       border-radius: 14px;
-      padding: 10px 8px;
+      padding: 9px 6px;
       text-align: center;
       background: var(--surface-2);
       cursor: pointer;
     }
     .sticker-slot:hover { border-color: var(--accent); }
     .sticker-preview {
-      width: 58px;
-      height: 58px;
+      width: 52px;
+      height: 52px;
       margin: 0 auto 6px;
       background: transparent;
       display: grid;
       place-items: center;
     }
     .sticker-preview img { width: 100%; height: 100%; object-fit: contain; }
-    .sticker-lbl { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+    .sticker-lbl { font-size: 11.5px; font-weight: 800; color: var(--text-muted); }
 
     /* Экран входа */
     .auth-screen {
@@ -1330,26 +1438,26 @@
 
     /* Тест */
     .quiz-title {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
-      margin: 6px 0 18px;
+      margin: 6px 0 16px;
       line-height: 1.35;
     }
 
-    .options-grid { display: flex; flex-direction: column; gap: 12px; }
+    .options-grid { display: flex; flex-direction: column; gap: 10px; }
 
     .option-btn {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       text-align: left;
-      padding: 14px 16px;
+      padding: 13px 14px;
       border-radius: 16px;
       border: 2px solid var(--border);
       border-bottom-width: 4px;
       background: var(--surface);
       color: var(--text);
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.1s;
@@ -1358,13 +1466,13 @@
     .option-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
 
     .opt-key {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 8px;
       border: 2px solid var(--border);
       display: grid;
       place-items: center;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--text-muted);
       flex-shrink: 0;
@@ -1501,11 +1609,11 @@
       <div class="desktop-grid-2">
         <div class="grid-col">
           <div class="unit-banner">
-            <div>
+            <div style="min-width:0;">
               <div class="unit-kicker">Раздел 1 · Старт</div>
               <div class="unit-title">Учебный путь с Акси</div>
             </div>
-            <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:12px;" onclick="switchTab('create')">+ Новая</button>
+            <button class="btn btn-secondary unit-add-btn" onclick="switchTab('create')">+ Новая</button>
           </div>
 
           <div class="axi-row">
@@ -1538,11 +1646,11 @@
           <div class="duo-card quests-card-stretch">
             <div id="quests-box"></div>
             <div class="chest-banner" id="daily-chest-box">
-              <div>
-                <div style="font-size:14px; font-weight:900;" id="chest-title">Сундук Акси дня</div>
-                <div style="font-size:12px; color:var(--text-muted); font-weight:700;" id="chest-sub">Выполни 4 квеста дня, чтобы открыть (+35 крист.)</div>
+              <div style="min-width:0;">
+                <div style="font-size:13.5px; font-weight:900;" id="chest-title">Сундук Акси дня</div>
+                <div style="font-size:11.5px; color:var(--text-muted); font-weight:700;" id="chest-sub">Выполни 4 квеста дня, чтобы открыть (+35 крист.)</div>
               </div>
-              <button class="btn btn-gold" style="width:auto; padding:9px 14px; font-size:12px;" id="btn-claim-chest" disabled>Забрать</button>
+              <button class="btn btn-gold" style="width:auto; padding:9px 13px; font-size:11.5px; white-space:nowrap; flex-shrink:0;" id="btn-claim-chest" disabled>Забрать</button>
             </div>
           </div>
         </div>
@@ -1646,8 +1754,8 @@
               </div>
 
               <div style="flex:1; min-width:0;">
-                <div style="font-size:22px; font-weight:900; margin-bottom:2px;" id="prof-display-name">Студент</div>
-                <div style="font-size:13px; color:var(--text-muted); font-weight:700;">Наведи на аватарку, чтобы изменить фото</div>
+                <div style="font-size:20px; font-weight:900; margin-bottom:2px; word-break:break-word;" id="prof-display-name">Студент</div>
+                <div style="font-size:12.5px; color:var(--text-muted); font-weight:700;">Нажми на аватарку, чтобы изменить фото</div>
               </div>
             </div>
           </div>
@@ -1663,9 +1771,9 @@
           <div class="league-card">
             <div class="league-badge" id="ico-trophy"></div>
             <div>
-              <div style="font-size: 12px; font-weight: 800; opacity: 0.88; text-transform: uppercase;">Текущая лига</div>
-              <div style="font-size: 20px; font-weight: 900;" id="league-name">Изумрудная лига Aksi</div>
-              <div style="font-size: 13px; font-weight: 700; opacity: 0.92;" id="league-sub">До следующей лиги: 200 XP</div>
+              <div style="font-size: 11.5px; font-weight: 800; opacity: 0.88; text-transform: uppercase;">Текущая лига</div>
+              <div style="font-size: 19px; font-weight: 900;" id="league-name">Изумрудная лига Aksi</div>
+              <div style="font-size: 12.5px; font-weight: 700; opacity: 0.92;" id="league-sub">До следующей лиги: 200 XP</div>
             </div>
           </div>
 
@@ -1681,22 +1789,22 @@
                 <div class="shop-left">
                   <div class="shop-icon" id="ico-shop-freeze"></div>
                   <div>
-                    <div style="font-size:14px; font-weight:800;">Заморозка стрика (<span id="shop-freeze-count">0</span>/2)</div>
-                    <div style="font-size:12px; color:var(--text-muted); font-weight:600;">Спасет серию, если пропустишь день</div>
+                    <div style="font-size:13.5px; font-weight:800;">Заморозка стрика (<span id="shop-freeze-count">0</span>/2)</div>
+                    <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Спасет серию, если пропустишь день</div>
                   </div>
                 </div>
-                <button class="btn btn-blue" style="width:auto; padding:8px 12px; font-size:12px;" id="btn-buy-freeze">40 крист.</button>
+                <button class="btn btn-blue" style="width:auto; padding:8px 11px; font-size:11.5px; white-space:nowrap; flex-shrink:0;" id="btn-buy-freeze">40 крист.</button>
               </div>
 
               <div class="shop-item" style="border-bottom:none; padding:0;">
                 <div class="shop-left">
                   <div class="shop-icon" style="color:var(--orange);" id="ico-shop-boost"></div>
                   <div>
-                    <div style="font-size:14px; font-weight:800;">Двойной опыт x2 (<span id="shop-boost-status">нет</span>)</div>
-                    <div style="font-size:12px; color:var(--text-muted); font-weight:600;">Удваивает XP за следующий урок</div>
+                    <div style="font-size:13.5px; font-weight:800;">Двойной опыт x2 (<span id="shop-boost-status">нет</span>)</div>
+                    <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Удваивает XP за следующий урок</div>
                   </div>
                 </div>
-                <button class="btn btn-primary" style="width:auto; padding:8px 12px; font-size:12px;" id="btn-buy-boost">30 крист.</button>
+                <button class="btn btn-primary" style="width:auto; padding:8px 11px; font-size:11.5px; white-space:nowrap; flex-shrink:0;" id="btn-buy-boost">30 крист.</button>
               </div>
             </div>
           </div>
@@ -1718,23 +1826,23 @@
         <div class="grid-col">
           <div class="duo-card">
             <div class="setting-row">
-              <div>
+              <div style="min-width:0;">
                 <div class="setting-title">Темная тема</div>
                 <div class="setting-sub">Переключение светлого и темного оформления</div>
               </div>
-              <button class="btn btn-secondary" style="width:auto; padding:9px 16px;" id="btn-setting-theme">Сменить</button>
+              <button class="btn btn-secondary" style="width:auto; padding:9px 14px; font-size:12px; white-space:nowrap; flex-shrink:0;" id="btn-setting-theme">Сменить</button>
             </div>
 
             <div class="setting-row">
-              <div>
+              <div style="min-width:0;">
                 <div class="setting-title">Звуковые эффекты</div>
                 <div class="setting-sub">Отклик при верных ответах и перевороте карточек</div>
               </div>
-              <button class="btn btn-secondary" style="width:auto; padding:9px 16px;" id="btn-setting-sound">Вкл</button>
+              <button class="btn btn-secondary" style="width:auto; padding:9px 14px; font-size:12px; white-space:nowrap; flex-shrink:0;" id="btn-setting-sound">Вкл</button>
             </div>
 
             <div class="setting-row">
-              <div>
+              <div style="min-width:0;">
                 <div class="setting-title">Дневная цель (XP)</div>
                 <div class="setting-sub">Сколько опыта набирать каждый день</div>
               </div>
@@ -3364,6 +3472,13 @@
       if (!state.profile.loggedIn) {
         document.getElementById("auth-screen").classList.add("open");
       }
+    }
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      try {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      } catch (e) {}
     }
 
     mountStaticIcons();
