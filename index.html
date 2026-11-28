@@ -1,0 +1,3376 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aksi - Учебный путь с Акси</title>
+  <link rel="icon" type="image/png" href="%D1%8D%D0%BC%D0%BE%D1%86%D0%B8%D0%B8%20%D0%B0%D0%BA%D1%81%D0%B8/%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82%D1%81%D0%B2%D0%B8%D0%B5.png" id="app-favicon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-2: #F7F7F7;
+      --text: #3C3C3C;
+      --text-muted: #777777;
+      --border: #E5E5E5;
+      --border-strong: #CECECE;
+
+      --accent: #63A86E;
+      --accent-hover: #71B87C;
+      --accent-dark: #498553;
+      --accent-soft: rgba(99, 168, 110, 0.14);
+
+      --blue: #1CB0F6;
+      --blue-dark: #1899D6;
+      --orange: #FF9600;
+      --orange-dark: #CC7800;
+      --red: #FF4B4B;
+      --red-dark: #EA2B2B;
+      --gold: #FFC800;
+      --gold-dark: #D9A600;
+
+      --radius: 16px;
+      --radius-sm: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #131F24;
+      --surface: #131F24;
+      --surface-2: #202F36;
+      --text: #FFFFFF;
+      --text-muted: #AFAFAF;
+      --border: #37464F;
+      --border-strong: #4B5E69;
+
+      --accent: #74BE80;
+      --accent-hover: #83CA8E;
+      --accent-dark: #52945D;
+      --accent-soft: rgba(116, 190, 128, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+      padding-bottom: 48px;
+    }
+
+    svg.ico {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 18px;
+    }
+
+    .desktop-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .grid-col > .duo-card:last-child,
+    .grid-col > .perks-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .quests-card-stretch {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .profile-name-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 0 !important;
+    }
+
+    .profile-stats-stretch {
+      flex: 1;
+      align-content: stretch;
+    }
+
+    .decks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 769px) {
+      .container { padding: 24px 24px; }
+      .desktop-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .decks-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .decks-grid .deck-card {
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .ach-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .span-full { grid-column: 1 / -1; }
+    }
+
+    /* Шапка */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 2px solid transparent;
+      padding: 4px 10px 4px 4px;
+      border-radius: 14px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .brand-btn:hover { background: var(--surface-2); border-color: var(--border); }
+
+    .brand-logo-wrap {
+      width: 38px;
+      height: 38px;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      overflow: visible;
+    }
+    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 24px;
+      letter-spacing: -0.6px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .brand-hint { color: var(--text-muted); display: flex; align-items: center; margin-left: 2px; }
+
+    .stats { display: flex; align-items: center; gap: 8px; }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .stat-chip.streak { color: var(--orange); }
+    .stat-chip.gems { color: var(--blue); }
+    .stat-chip.xp { color: var(--accent); }
+    .stat-chip.hearts { color: var(--red); }
+    .stat-chip.freeze { color: var(--blue); background: rgba(28, 176, 246, 0.12); }
+
+    .icon-square {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      color: var(--text-muted);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.1s;
+    }
+    .icon-square:hover { background: var(--surface-2); color: var(--text); }
+    .icon-square:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    /* Левое меню */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 272px;
+      max-width: 84vw;
+      background: var(--surface);
+      border-right: 2px solid var(--border);
+      z-index: 45;
+      transform: translateX(-105%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .user-avatar-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFF;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .user-avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: all 0.12s;
+    }
+    .side-item:hover { background: var(--surface-2); color: var(--text); }
+    .side-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+    [data-theme="dark"] .side-item.active { color: var(--accent); }
+
+    .sidebar-foot { padding-top: 14px; border-top: 2px solid var(--border); }
+    .side-item.logout { color: var(--red); }
+    .side-item.logout:hover { background: rgba(255, 75, 75, 0.12); }
+
+    /* Кнопки Duolingo */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      border-bottom-width: 4px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.08s, border-bottom-width 0.08s, background 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      border-bottom-color: var(--accent-dark);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .btn-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      border-bottom-color: var(--blue-dark);
+      color: #FFFFFF;
+    }
+    .btn-blue:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .btn-gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      border-bottom-color: var(--gold-dark);
+      color: #3C2A00;
+    }
+    .btn-gold:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      border-bottom-color: var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--surface-2); }
+    .btn-secondary:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .btn-danger {
+      background: var(--red);
+      border-color: var(--red);
+      border-bottom-color: var(--red-dark);
+      color: #FFFFFF;
+    }
+    .btn-danger:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Карточки */
+    .duo-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .unit-banner {
+      background: var(--accent);
+      border: 2px solid var(--accent-dark);
+      border-bottom-width: 5px;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .unit-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      opacity: 0.9;
+      margin-bottom: 2px;
+    }
+    .unit-title { font-size: 21px; font-weight: 900; line-height: 1.2; }
+
+    /* Блок преимуществ Aksi */
+    .perks-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .perks-head {
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    [data-theme="dark"] .perks-head { color: var(--accent); }
+
+    .perks-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .perk-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .perk-pill svg.ico {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+    }
+
+    /* Акси + облачко */
+    .axi-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .axi-mascot {
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .axi-mascot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .speech-bubble {
+      position: relative;
+      flex: 1;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 15px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -9px;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      background: var(--surface);
+      border-left: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    @keyframes axiJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-9px) scale(1.07); }
+      70% { transform: translateY(2px) scale(0.96); }
+    }
+    @keyframes axiShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-4deg); }
+      40% { transform: translateX(6px) rotate(4deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .anim-jump { animation: axiJump 0.45s ease; }
+    .anim-shake { animation: axiShake 0.42s ease; }
+
+    /* Прогресс-бар */
+    .duo-bar-track {
+      height: 16px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+    .duo-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      position: relative;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .duo-bar-fill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 8px;
+      right: 8px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.32);
+      border-radius: 99px;
+    }
+    .duo-bar-fill.gold { background: var(--gold); }
+
+    .goal-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 2px solid var(--border);
+    }
+    .day-dot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .day-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--orange);
+    }
+    .day-circle.done { background: rgba(255, 150, 0, 0.16); border-color: var(--orange); }
+    .day-circle.today { border-color: var(--accent); }
+
+    /* Квесты дня */
+    .quest-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 2px solid var(--border);
+    }
+    .quest-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .quest-item:first-child { padding-top: 0; }
+
+    .quest-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .quest-icon.done {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .quest-info { flex: 1; }
+    .quest-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .quest-reward { color: var(--orange); font-size: 12px; font-weight: 900; white-space: nowrap; }
+    .quest-reward.done { color: var(--accent); }
+
+    .chest-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .chest-banner.ready {
+      border-color: var(--gold-dark);
+      background: rgba(255, 200, 0, 0.16);
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 900;
+      margin: 20px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Формы */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); background: var(--surface); }
+    textarea { min-height: 120px; resize: vertical; }
+
+    /* Аккуратный выпадающий список с ровной стрелкой */
+    select.goal-select {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 132px;
+      margin: 0;
+      padding: 11px 38px 11px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      border-bottom-width: 3px;
+      background-color: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23607366' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+      background-size: 16px 16px;
+    }
+    [data-theme="dark"] select.goal-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23AFAFAF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+    select.goal-select:focus {
+      border-color: var(--accent);
+      background-color: var(--surface);
+    }
+
+    /* Выбор количества карточек: кнопки 5 / 10 / 15 + поле "Своё" */
+    .count-control-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 1.35fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .count-preset-btn {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .count-preset-btn:hover { background: var(--surface-2); }
+    .count-preset-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .count-preset-btn.active {
+      border-color: var(--accent);
+      border-bottom-color: var(--accent-dark);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    [data-theme="dark"] .count-preset-btn.active { color: var(--accent); }
+
+    .count-custom-input {
+      margin-bottom: 0 !important;
+      text-align: center;
+      padding: 11px 10px !important;
+    }
+
+    /* Поиск */
+    .search-wrap { position: relative; margin-bottom: 14px; }
+    .search-wrap input#deck-search {
+      margin-bottom: 0;
+      padding: 12px 14px 12px 44px;
+      background: var(--surface-2);
+      line-height: 1.3;
+    }
+    .search-wrap input#deck-search:focus { background: var(--surface); }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Drag & Drop */
+    .drop-zone {
+      border: 2.5px dashed var(--border-strong);
+      border-radius: 16px;
+      background: var(--surface-2);
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      margin-bottom: 14px;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .drop-zone.dragover { transform: scale(1.01); }
+    .drop-zone-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+    .drop-zone-title { font-size: 16px; font-weight: 900; margin-bottom: 4px; color: var(--text); }
+    .drop-zone-sub { font-size: 13px; font-weight: 700; color: var(--text-muted); line-height: 1.45; }
+
+    .format-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .format-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .file-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .file-chip {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+    }
+    .file-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .file-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+
+    /* Колоды */
+    .deck-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .deck-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .deck-left { display: flex; gap: 12px; align-items: center; }
+    .deck-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      color: var(--accent-dark);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .deck-icon-box { color: var(--accent); }
+
+    .deck-title { font-size: 17px; font-weight: 900; margin: 0 0 2px; }
+    .deck-meta { font-size: 13px; color: var(--text-muted); font-weight: 700; }
+    .deck-progress { margin-bottom: 14px; }
+
+    .deck-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .deck-actions .btn { padding: 10px 6px; font-size: 12px; }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--accent); }
+    .icon-btn.del:hover { color: var(--red); border-color: var(--red); }
+
+    /* Иконки колоды */
+    .gamma-picker {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .gamma-opt {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.12s;
+    }
+    .gamma-opt:hover { color: var(--text); background: var(--surface-2); }
+    .gamma-opt.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    [data-theme="dark"] .gamma-opt.selected { color: var(--accent); }
+
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .subtab {
+      padding: 11px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-transform: uppercase;
+    }
+    .subtab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    [data-theme="dark"] .subtab.active { color: var(--accent); }
+
+    /* Профиль + редактор аватарки */
+    .profile-header-card { display: flex; align-items: center; gap: 18px; }
+    .avatar-edit-wrap { position: relative; flex-shrink: 0; }
+
+    .profile-avatar-btn {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 32px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 3px solid var(--border);
+      cursor: pointer;
+    }
+    .profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .avatar-hover-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    .profile-avatar-btn:hover .avatar-hover-overlay,
+    .profile-avatar-btn:focus-visible .avatar-hover-overlay,
+    .avatar-edit-wrap.menu-open .avatar-hover-overlay { opacity: 1; }
+
+    .avatar-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 196px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      padding: 6px;
+      z-index: 35;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .avatar-edit-wrap.menu-open .avatar-menu { display: flex; }
+
+    .avatar-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+    .avatar-menu-item:hover { background: var(--surface-2); }
+    .avatar-menu-item.danger { color: var(--red); }
+    .avatar-menu-item.danger:hover { background: rgba(255, 75, 75, 0.12); }
+
+    .league-card {
+      background: var(--accent);
+      border: 2px solid var(--accent-dark);
+      border-bottom-width: 5px;
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .league-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-tile {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stat-tile-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .stat-tile-val { font-size: 19px; font-weight: 900; line-height: 1.1; }
+    .stat-tile-lbl { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 2px solid var(--border);
+    }
+    .shop-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .shop-item:first-child { padding-top: 0; }
+    .shop-left { display: flex; align-items: center; gap: 12px; }
+    .shop-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ach-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      opacity: 0.48;
+      transition: transform 0.15s;
+    }
+    .ach-card.unlocked {
+      opacity: 1;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .ach-icon {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 8px;
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--border);
+    }
+    .ach-name { font-size: 13.5px; font-weight: 900; }
+    .ach-desc { font-size: 11.5px; color: var(--text-muted); font-weight: 700; margin-top: 3px; line-height: 1.3; }
+
+    /* Настройки */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 2px solid var(--border);
+      gap: 12px;
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-row:first-child { padding-top: 0; }
+    .setting-title { font-size: 15px; font-weight: 800; }
+    .setting-sub { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .sticker-slot {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .sticker-slot:hover { border-color: var(--accent); }
+    .sticker-preview {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 6px;
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+    .sticker-preview img { width: 100%; height: 100%; object-fit: contain; }
+    .sticker-lbl { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+
+    /* Экран входа */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-screen.open { display: flex; }
+    .auth-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    /* Модалка колоды */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px 28px;
+      overflow-y: auto;
+      border-top: 2px solid var(--border);
+    }
+    .mini-card-row {
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: var(--surface-2);
+    }
+    .mini-q { font-size: 14.5px; font-weight: 800; margin-bottom: 3px; }
+    .mini-a { font-size: 13px; color: var(--text-muted); font-weight: 700; }
+
+    /* Экран урока */
+    .study-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: 145px;
+    }
+    .study-overlay.open { display: flex; }
+
+    .study-top {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .study-body {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .combo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--orange);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+    .boost-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--blue);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+
+    /* 3D Карточка */
+    .flip-scene { perspective: 1000px; margin: 12px 0 18px; cursor: pointer; }
+    .flip-card {
+      width: 100%;
+      min-height: 240px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.flipped { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-bottom-width: 5px;
+      border-radius: 20px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .flip-back { transform: rotateY(180deg); border-color: var(--accent); border-bottom-color: var(--accent-dark); }
+    .face-tag {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .face-text { font-size: 20px; font-weight: 800; line-height: 1.4; }
+
+    /* Тест */
+    .quiz-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 6px 0 18px;
+      line-height: 1.35;
+    }
+
+    .options-grid { display: flex; flex-direction: column; gap: 12px; }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .option-btn:hover { background: var(--surface-2); }
+    .option-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .opt-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-bottom-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+    .option-btn.correct .opt-key { border-color: var(--accent); color: var(--accent-dark); }
+    [data-theme="dark"] .option-btn.correct,
+    [data-theme="dark"] .option-btn.correct .opt-key { color: var(--accent); }
+
+    .option-btn.wrong {
+      background: rgba(255, 75, 75, 0.14);
+      border-color: var(--red);
+      border-bottom-color: var(--red-dark);
+      color: var(--red);
+    }
+    .option-btn.wrong .opt-key { border-color: var(--red); color: var(--red); }
+
+    /* Плашка проверки ответа */
+    .feedback-sheet {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 18px 16px 22px;
+      z-index: 60;
+      transform: translateY(110%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      border-top: 2px solid transparent;
+    }
+    .feedback-sheet.open { transform: translateY(0); }
+    .feedback-sheet.ok { background: #DFF4E3; border-color: var(--accent); color: #2D6B36; }
+    .feedback-sheet.bad { background: #FFDFE0; border-color: var(--red); color: #B82222; }
+    [data-theme="dark"] .feedback-sheet.ok { background: #1B3022; color: #99DC9F; }
+    [data-theme="dark"] .feedback-sheet.bad { background: #34191B; color: #FF8787; }
+
+    .feedback-inner { max-width: 720px; margin: 0 auto; }
+    .feedback-title { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+    .feedback-sub { font-size: 14px; font-weight: 700; margin-bottom: 14px; opacity: 0.92; }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      z-index: 120;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 13.5px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Левое меню -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div style="display:flex; align-items:center; gap:9px;">
+        <div class="brand-logo-wrap" id="sidebar-logo-img"></div>
+        <span class="brand-title">Aksi</span>
+      </div>
+      <button class="icon-square" id="btn-close-sidebar" title="Закрыть меню"></button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar-sm" id="side-user-avatar"></div>
+      <div style="overflow:hidden;">
+        <div style="font-size:15px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="side-user-name">Студент</div>
+        <div style="font-size:12px; color:var(--text-muted); font-weight:700;" id="side-user-league">Бронзовая лига</div>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <button class="side-item active" data-tab="decks" id="nav-decks"></button>
+      <button class="side-item" data-tab="create" id="nav-create"></button>
+      <button class="side-item" data-tab="profile" id="nav-profile"></button>
+      <button class="side-item" data-tab="settings" id="nav-settings"></button>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="side-item logout" id="btn-logout"></button>
+    </div>
+  </aside>
+
+  <!-- Шапка -->
+  <header>
+    <button class="brand-btn" id="btn-toggle-sidebar" title="Открыть меню">
+      <div class="brand-logo-wrap" id="header-logo-img"></div>
+      <span class="brand-title">Aksi</span>
+      <span class="brand-hint" id="header-menu-icon"></span>
+    </button>
+
+    <div class="stats">
+      <div class="stat-chip streak" title="Ударный режим"><span id="ico-streak"></span><span id="stat-streak">1</span></div>
+      <div class="stat-chip freeze hidden" id="chip-freeze" title="Заморозка стрика активна"><span id="ico-freeze"></span><span id="stat-freeze">0</span></div>
+      <div class="stat-chip gems" title="Кристаллы"><span id="ico-gems"></span><span id="stat-gems">50</span></div>
+      <div class="stat-chip xp" title="Опыт"><span id="ico-xp"></span><span id="stat-xp">0</span></div>
+      <button class="icon-square" id="theme-toggle" title="Сменить тему"></button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+    <section id="view-decks">
+      <div class="desktop-grid-2">
+        <div class="grid-col">
+          <div class="unit-banner">
+            <div>
+              <div class="unit-kicker">Раздел 1 · Старт</div>
+              <div class="unit-title">Учебный путь с Акси</div>
+            </div>
+            <button class="btn btn-secondary" style="width:auto; padding:10px 14px; font-size:12px;" onclick="switchTab('create')">+ Новая</button>
+          </div>
+
+          <div class="axi-row">
+            <div class="axi-mascot" id="home-axi-avatar" title="Нажми на Акси"></div>
+            <div class="speech-bubble" id="home-axi-text">Ударный режим сам себя не спасет. Выбирай колоду!</div>
+          </div>
+
+          <div class="duo-card">
+            <div class="goal-row">
+              <span>Дневная цель</span>
+              <span id="daily-goal-text">0 / 50 XP</span>
+            </div>
+            <div class="duo-bar-track">
+              <div class="duo-bar-fill" id="daily-goal-bar" style="width: 0%;"></div>
+            </div>
+            <div class="week-strip" id="week-strip"></div>
+          </div>
+
+          <div class="perks-card">
+            <div class="perks-head" id="perks-head"></div>
+            <div class="perks-list" id="perks-list"></div>
+          </div>
+        </div>
+
+        <div class="grid-col">
+          <div class="section-title" style="margin-top:0;">
+            <span>Квесты дня</span>
+            <span id="quests-done-lbl" style="font-size:13px; color:var(--accent); font-weight:800;">0 / 7</span>
+          </div>
+          <div class="duo-card quests-card-stretch">
+            <div id="quests-box"></div>
+            <div class="chest-banner" id="daily-chest-box">
+              <div>
+                <div style="font-size:14px; font-weight:900;" id="chest-title">Сундук Акси дня</div>
+                <div style="font-size:12px; color:var(--text-muted); font-weight:700;" id="chest-sub">Выполни 4 квеста дня, чтобы открыть (+35 крист.)</div>
+              </div>
+              <button class="btn btn-gold" style="width:auto; padding:9px 14px; font-size:12px;" id="btn-claim-chest" disabled>Забрать</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>Мои колоды</span>
+        <span id="decks-count-lbl" style="font-size:13px; color:var(--text-muted); font-weight:700;"></span>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon" id="ico-search"></span>
+        <input type="text" id="deck-search" placeholder="Найти колоду..." />
+      </div>
+
+      <div class="decks-grid" id="decks-list"></div>
+    </section>
+
+    <!-- ВКЛАДКА 2: СОЗДАТЬ -->
+    <section id="view-create" class="hidden">
+      <div class="section-title" style="margin-top:0;">Новая колода</div>
+      <div class="duo-card" style="margin-bottom:0;">
+        <div class="subtabs">
+          <button class="subtab active" data-mode="ai" id="subtab-ai"></button>
+          <button class="subtab" data-mode="list" id="subtab-list"></button>
+        </div>
+
+        <div class="desktop-grid-2">
+          <div class="grid-col">
+            <label>Иконка колоды</label>
+            <div class="gamma-picker" id="gamma-picker"></div>
+          </div>
+          <div class="grid-col">
+            <label for="deck-title-input">Название колоды</label>
+            <input type="text" id="deck-title-input" placeholder="Например: Законы Кирхгофа" style="margin-bottom:0;" />
+          </div>
+        </div>
+
+        <div id="create-ai-panel" style="margin-top:14px;">
+          <label>Материалы для генерации</label>
+          <div class="drop-zone" id="drop-zone">
+            <div class="drop-zone-icon" id="ico-upload"></div>
+            <div class="drop-zone-title">Перетащи файлы или выбери из галереи</div>
+            <div class="drop-zone-sub">
+              Нажми для выбора с устройства или вставь скриншот через Ctrl+V
+            </div>
+            <div class="format-badges">
+              <span class="format-badge">PDF</span>
+              <span class="format-badge">DOCX</span>
+              <span class="format-badge">PPTX</span>
+              <span class="format-badge">PNG / JPG / WEBP / HEIC</span>
+              <span class="format-badge">TXT / MD / CSV</span>
+            </div>
+            <input type="file" id="ai-file-input" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.csv,.json,.html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="hidden" />
+          </div>
+
+          <div class="file-list" id="dropped-files-list"></div>
+
+          <div class="desktop-grid-2" style="align-items:end;">
+            <div class="grid-col">
+              <label for="ai-count-custom">Количество карточек (до 50)</label>
+              <div class="count-control-row">
+                <button type="button" class="count-preset-btn" data-count="5">5</button>
+                <button type="button" class="count-preset-btn" data-count="10">10</button>
+                <button type="button" class="count-preset-btn" data-count="15">15</button>
+                <input type="number" id="ai-count-custom" class="count-custom-input" min="1" max="50" value="" placeholder="Своё" title="Своё число карточек (1-50)" />
+              </div>
+            </div>
+            <div class="grid-col">
+              <button class="btn btn-primary" id="btn-generate-ai">Сгенерировать с Акси</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="create-list-panel" class="hidden" style="margin-top:14px;">
+          <label for="list-notes-input">Каждая карточка с новой строки: Вопрос ; Ответ</label>
+          <textarea id="list-notes-input" placeholder="Закон Ома ; I = U / R&#10;Единица сопротивления ; Ом&#10;Единица мощности ; Ватт"></textarea>
+          <button class="btn btn-primary" id="btn-create-list">Создать колоду</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: ПРОФИЛЬ -->
+    <section id="view-profile" class="hidden">
+      <div class="section-title" style="margin-top:0;">Профиль</div>
+
+      <div class="desktop-grid-2">
+        <div class="grid-col">
+          <div class="duo-card">
+            <div class="profile-header-card">
+              <div class="avatar-edit-wrap" id="avatar-edit-wrap">
+                <button type="button" class="profile-avatar-btn" id="btn-avatar-trigger" title="Изменить аватарку">
+                  <span id="prof-avatar-content"></span>
+                  <span class="avatar-hover-overlay" id="ico-avatar-pencil"></span>
+                </button>
+                <div class="avatar-menu" id="avatar-menu">
+                  <button type="button" class="avatar-menu-item" id="menu-upload-avatar"></button>
+                  <button type="button" class="avatar-menu-item danger" id="menu-clear-avatar"></button>
+                </div>
+                <input type="file" id="file-avatar-input" accept="image/*" class="hidden" />
+              </div>
+
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:22px; font-weight:900; margin-bottom:2px;" id="prof-display-name">Студент</div>
+                <div style="font-size:13px; color:var(--text-muted); font-weight:700;">Наведи на аватарку, чтобы изменить фото</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="duo-card profile-name-card">
+            <label for="inp-profile-name">Имя</label>
+            <input type="text" id="inp-profile-name" placeholder="Введи имя..." />
+            <button class="btn btn-primary" id="btn-save-profile">Сохранить имя</button>
+          </div>
+        </div>
+
+        <div class="grid-col">
+          <div class="league-card">
+            <div class="league-badge" id="ico-trophy"></div>
+            <div>
+              <div style="font-size: 12px; font-weight: 800; opacity: 0.88; text-transform: uppercase;">Текущая лига</div>
+              <div style="font-size: 20px; font-weight: 900;" id="league-name">Изумрудная лига Aksi</div>
+              <div style="font-size: 13px; font-weight: 700; opacity: 0.92;" id="league-sub">До следующей лиги: 200 XP</div>
+            </div>
+          </div>
+
+          <div class="stats-grid profile-stats-stretch" id="profile-stats-grid" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="grid-col span-full">
+          <div class="duo-card" style="margin-bottom:0;">
+            <div style="font-size:15px; font-weight:900; margin-bottom:12px;">Бонусы за кристаллы</div>
+
+            <div class="desktop-grid-2">
+              <div class="shop-item" style="border-bottom:none; padding:0;">
+                <div class="shop-left">
+                  <div class="shop-icon" id="ico-shop-freeze"></div>
+                  <div>
+                    <div style="font-size:14px; font-weight:800;">Заморозка стрика (<span id="shop-freeze-count">0</span>/2)</div>
+                    <div style="font-size:12px; color:var(--text-muted); font-weight:600;">Спасет серию, если пропустишь день</div>
+                  </div>
+                </div>
+                <button class="btn btn-blue" style="width:auto; padding:8px 12px; font-size:12px;" id="btn-buy-freeze">40 крист.</button>
+              </div>
+
+              <div class="shop-item" style="border-bottom:none; padding:0;">
+                <div class="shop-left">
+                  <div class="shop-icon" style="color:var(--orange);" id="ico-shop-boost"></div>
+                  <div>
+                    <div style="font-size:14px; font-weight:800;">Двойной опыт x2 (<span id="shop-boost-status">нет</span>)</div>
+                    <div style="font-size:12px; color:var(--text-muted); font-weight:600;">Удваивает XP за следующий урок</div>
+                  </div>
+                </div>
+                <button class="btn btn-primary" style="width:auto; padding:8px 12px; font-size:12px;" id="btn-buy-boost">30 крист.</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>Достижения</span>
+        <span id="ach-count-lbl" style="font-size:13px; color:var(--text-muted); font-weight:700;"></span>
+      </div>
+      <div class="ach-grid" id="achievements-grid"></div>
+    </section>
+
+    <!-- ВКЛАДКА 4: НАСТРОЙКИ -->
+    <section id="view-settings" class="hidden">
+      <div class="section-title" style="margin-top:0;">Настройки</div>
+
+      <div class="desktop-grid-2">
+        <div class="grid-col">
+          <div class="duo-card">
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Темная тема</div>
+                <div class="setting-sub">Переключение светлого и темного оформления</div>
+              </div>
+              <button class="btn btn-secondary" style="width:auto; padding:9px 16px;" id="btn-setting-theme">Сменить</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Звуковые эффекты</div>
+                <div class="setting-sub">Отклик при верных ответах и перевороте карточек</div>
+              </div>
+              <button class="btn btn-secondary" style="width:auto; padding:9px 16px;" id="btn-setting-sound">Вкл</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Дневная цель (XP)</div>
+                <div class="setting-sub">Сколько опыта набирать каждый день</div>
+              </div>
+              <select id="setting-daily-goal" class="goal-select">
+                <option value="30">30 XP</option>
+                <option value="50">50 XP</option>
+                <option value="100">100 XP</option>
+                <option value="150">150 XP</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="duo-card" style="margin-bottom:0;">
+            <div style="font-size:15px; font-weight:900; margin-bottom:12px;">Аккаунт</div>
+            <div class="row-2">
+              <button class="btn btn-secondary" id="btn-reset-stats">Сбросить прогресс</button>
+              <button class="btn btn-danger" id="btn-settings-logout">Выйти</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-col">
+          <div class="duo-card" style="margin-bottom:0; flex:1;">
+            <div style="font-size:15px; font-weight:900; margin-bottom:4px;">Эмоции Акси</div>
+            <div style="font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom:10px;">
+              Подключены из папки «эмоции акси». Нажми на любой слот, если захочешь заменить стикер.
+            </div>
+            <div class="sticker-grid" id="sticker-grid"></div>
+            <input type="file" id="file-sticker-input" accept="image/*" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Экран входа -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-box">
+      <div class="axi-mascot" style="margin:0 auto 14px; width:96px; height:96px;" id="auth-axi-avatar"></div>
+      <h2 style="margin:0 0 6px; font-size:24px; font-weight:900;">С возвращением в Aksi</h2>
+      <p style="margin:0 0 20px; font-size:14px; color:var(--text-muted); font-weight:700;">
+        Акси уже ждет. Не давай знаниям выветриться из головы.
+      </p>
+      <input type="text" id="auth-name-input" placeholder="Твое имя" />
+      <button class="btn btn-primary" id="btn-login-submit">Войти и продолжить</button>
+    </div>
+  </div>
+
+  <!-- Модалка просмотра колоды -->
+  <div class="modal-backdrop" id="deck-modal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0; font-size:19px; font-weight:900;" id="modal-deck-title">Карточки</h3>
+        <button class="icon-square" id="btn-close-modal"></button>
+      </div>
+      <div id="modal-cards-list"></div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный урок -->
+  <div class="study-overlay" id="study-overlay">
+    <div class="study-top">
+      <button class="icon-square" id="btn-close-study"></button>
+      <div class="duo-bar-track" style="flex:1;">
+        <div class="duo-bar-fill" id="study-progress" style="width:0%;"></div>
+      </div>
+      <div class="stat-chip hearts"><span id="ico-hearts"></span><span id="study-hearts">5</span></div>
+    </div>
+
+    <div class="study-body">
+      <div class="badges-row" id="combo-wrap"></div>
+      <div class="axi-row" style="margin-bottom:18px;">
+        <div class="axi-mascot" style="width:78px; height:78px;" id="study-axi-avatar"></div>
+        <div class="speech-bubble" id="study-axi-text">Поехали! Покажи, на что ты способен.</div>
+      </div>
+
+      <div id="study-stage"></div>
+    </div>
+  </div>
+
+  <!-- Плашка проверки ответа -->
+  <div class="feedback-sheet" id="feedback-sheet">
+    <div class="feedback-inner">
+      <div class="feedback-title" id="feedback-title">Безупречно!</div>
+      <div class="feedback-sub" id="feedback-sub"></div>
+      <button class="btn btn-primary" id="btn-feedback-next">Продолжить</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // НАСТРОЙКИ SUPABASE
+    // =========================================================================
+    const SUPABASE_BASE_URL = "https://ppzovirbfjkivjqdxrtp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_-TOTFR7sdS_04pztF-zVIQ__UntOxsL";
+
+    // =========================================================================
+    // ЭМОЦИИ АКСИ
+    // =========================================================================
+    const AXI_EMOTION_FILES = {
+      greeting: ["эмоции акси/приветсвие.png"],
+      happy: [
+        "эмоции акси/эмоция радости.png",
+        "эмоции акси/эмоция радости 2.png",
+        "эмоции акси/эмоция радости 3.png"
+      ],
+      fun: ["эмоции акси/эмоция веселья.png"],
+      cool: ["эмоции акси/эмоция крутости.png"],
+      chill: ["эмоции акси/эмоция чилла.png"],
+      thinking: ["эмоции акси/эмоция задумчивости.png"],
+      surprised: ["эмоции акси/эмоция удивления.png"],
+      worried: ["эмоции акси/эмоция волнения.png"],
+      sad: ["эмоции акси/эмоци грусти.png"],
+      angry: ["эмоции акси/эмоция злости.png"],
+      sleep: ["эмоции акси/эмоция сна.png"]
+    };
+
+    const AXI_MOODS_UI = [
+      { key: "greeting", label: "Приветствие" },
+      { key: "happy", label: "Радость" },
+      { key: "fun", label: "Веселье" },
+      { key: "cool", label: "Крутость" },
+      { key: "chill", label: "Чилл" },
+      { key: "thinking", label: "Задумчивость" },
+      { key: "surprised", label: "Удивление" },
+      { key: "worried", label: "Волнение" },
+      { key: "sad", label: "Грусть" },
+      { key: "angry", label: "Злость" },
+      { key: "sleep", label: "Сон" }
+    ];
+
+    // =========================================================================
+    // ИКОНКИ
+    // =========================================================================
+    const ICONS = {
+      menu: `<svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>`,
+      close: `<svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      pencil: `<svg class="ico" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+      home: `<svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`,
+      plus: `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+      user: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>`,
+      settings: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      logout: `<svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+      sun: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      flame: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 1 1-10 0c0-2.5 1.5-4.5 2.5-6 0 2 1 3 1.5 3 .5-2.5 1-5 1-8z"/></svg>`,
+      shield: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      gem: `<svg class="ico" viewBox="0 0 24 24"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3"/></svg>`,
+      bolt: `<svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      heart: `<svg class="ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+      search: `<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      upload: `<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+      file: `<svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+      eye: `<svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      trash: `<svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>`,
+      trophy: `<svg class="ico" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>`,
+      crown: `<svg class="ico" viewBox="0 0 24 24"><path d="M2 17l2-10 5 4 3-6 3 6 5-4 2 10H2z"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`,
+      star: `<svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      target: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>`,
+      check: `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+      sparkles: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>`,
+      list: `<svg class="ico" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>`,
+      book: `<svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+      cpu: `<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`,
+      layers: `<svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>`,
+      code: `<svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+      compass: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+      flask: `<svg class="ico" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>`,
+      globe: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+    };
+
+    const DECK_ICONS = ["book", "bolt", "cpu", "layers", "code", "compass", "flask", "globe"];
+    let selectedDeckIcon = "bolt";
+
+    const SLOGANS = {
+      home: [
+        "Ударный режим сам себя не спасет. Пора на 5 минут в карточки.",
+        "Один короткий урок сегодня, и завтра скажешь себе спасибо.",
+        "Никаких платных подписок и скучной зубрежки. Только твой прогресс.",
+        "Закидывай конспект или презентацию, я сам соберу карточки."
+      ],
+      tap: [
+        { mood: "angry", text: "Не тыкай в меня, лучше тыкай в правильные ответы!" },
+        { mood: "cool", text: "Я слежу за твоим ударным режимом." },
+        { mood: "fun", text: "Еще один урок, и я буду доволен." },
+        { mood: "thinking", text: "Ты точно все повторил перед парой?" },
+        { mood: "chill", text: "Чилл это хорошо, но после дневной цели." },
+        { mood: "sleep", text: "Если не начнешь урок, я усну прямо тут..." }
+      ],
+      correct: [
+        "Безупречно!",
+        "Ты просто машина!",
+        "Акси гордится тобой.",
+        "В самое яблочко!",
+        "Вот это уровень!"
+      ],
+      combo: [
+        "Ты в огне! Не сбавляй темп.",
+        "Серия без ошибок. Уважаемо!",
+        "Мозг разогнался на максимум."
+      ],
+      wrong: [
+        "Ой, больно... но ошибки помогают запомнить.",
+        "Не сдавайся, сейчас закрепим правильный ответ.",
+        "Акси в легком шоке. Попробуем запомнить это!",
+        "Почти! Зато в следующий раз не ошибешься."
+      ]
+    };
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function getFallbackAxiSvg() {
+      return `
+        <svg viewBox="0 0 72 72" width="100%" height="100%">
+          <ellipse cx="36" cy="50" rx="22" ry="18" fill="#63A86E"/>
+          <circle cx="26" cy="24" r="9.5" fill="#FFFFFF" stroke="#498553" stroke-width="1.8"/>
+          <circle cx="46" cy="24" r="9.5" fill="#FFFFFF" stroke="#498553" stroke-width="1.8"/>
+          <circle cx="27" cy="24" r="4.5" fill="#18242C"/>
+          <circle cx="45" cy="24" r="4.5" fill="#18242C"/>
+          <path d="M 24 41 Q 36 53 48 41 Z" stroke="#355E3B" stroke-width="2.6" fill="#DF8BA0" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function getEmotionSrc(mood = "greeting") {
+      if (state.stickers[mood]) return state.stickers[mood];
+      const files = AXI_EMOTION_FILES[mood] || AXI_EMOTION_FILES.greeting;
+      return encodeURI(pick(files));
+    }
+
+    function renderAxiElement(containerEl, mood = "greeting", anim = "") {
+      if (!containerEl) return;
+      const src = getEmotionSrc(mood);
+      containerEl.innerHTML = `<img src="${src}" alt="Aksi ${mood}" />`;
+      const img = containerEl.querySelector("img");
+      img.onerror = () => { containerEl.innerHTML = getFallbackAxiSvg(); };
+
+      containerEl.classList.remove("anim-jump", "anim-shake");
+      if (anim) {
+        void containerEl.offsetWidth;
+        containerEl.classList.add(anim);
+      }
+    }
+
+    function updateFavicon() {
+      const link = document.getElementById("app-favicon");
+      if (!link) return;
+      link.href = state.stickers.greeting || encodeURI(AXI_EMOTION_FILES.greeting[0]);
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(type) {
+      if (!state.settings.sound) return;
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === "ok") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === "bad") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(215, now);
+          osc.frequency.setValueAtTime(155, now + 0.1);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        } else if (type === "flip") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(400, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const colors = ["#63A86E", "#1CB0F6", "#FF9600", "#FFC800", "#FF4B4B"];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        el.style.animationDuration = (1.2 + Math.random() * 1.4) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2700);
+      }
+    }
+
+    const DEFAULT_DECKS = [
+      {
+        id: "demo-1",
+        icon: "bolt",
+        title: "Быстрый старт с Акси",
+        mastered: 1,
+        cards: [
+          {
+            front: "Как работает метод интервальных повторений?",
+            back: "Сложные карточки показываются чаще, а выученные через все большие промежутки времени.",
+            cloze: "Метод интервальных повторений показывает сложные карточки {{чаще}}, а выученные реже.",
+            distractors: [
+              "Все карточки перемешиваются случайно один раз",
+              "Карточки удаляются сразу после первого просмотра",
+              "Нужно переписывать конспект от руки трижды"
+            ],
+            axi_hint: "Подумай, как мозг забывает информацию со временем."
+          },
+          {
+            front: "Что такое активное припоминание (Active Recall)?",
+            back: "Попытка вытащить ответ из памяти самостоятельно, а не просто перечитывать текст.",
+            cloze: "Активное припоминание требует {{самостоятельно}} достать ответ из памяти.",
+            distractors: [
+              "Чтение учебника вслух перед сном",
+              "Выделение всего текста ярким маркером",
+              "Просмотр видеолекции на скорости 2x"
+            ],
+            axi_hint: "Именно для этого нужны карточки и тесты."
+          },
+          {
+            front: "Зачем в приложении нужен ударный режим?",
+            back: "Чтобы вырабатывать привычку заниматься по чуть-чуть каждый день.",
+            cloze: "Ударный режим помогает заниматься каждый {{день}} без пропусков.",
+            distractors: [
+              "Чтобы быстрее разряжать батарею телефона",
+              "Чтобы блокировать доступ к сложным темам",
+              "Чтобы автоматически удалять старые колоды"
+            ],
+            axi_hint: "Акси очень расстраивается, когда серия обнуляется."
+          }
+        ]
+      }
+    ];
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const savedStats = JSON.parse(localStorage.getItem("axi_stats") || "null") || {};
+    const savedProfile = JSON.parse(localStorage.getItem("axi_profile") || "null") || {};
+    const savedSettings = JSON.parse(localStorage.getItem("axi_settings") || "null") || {};
+    const isSameDay = savedStats.dailyDate === todayStr;
+
+    let state = {
+      decks: JSON.parse(localStorage.getItem("axi_decks") || "null") || DEFAULT_DECKS,
+      stats: {
+        streak: savedStats.streak || 1,
+        xp: savedStats.xp || 0,
+        gems: savedStats.gems ?? 50,
+        freezes: savedStats.freezes ?? 1,
+        xpBoostActive: Boolean(savedStats.xpBoostActive),
+        dailyXp: isSameDay ? (savedStats.dailyXp || 0) : 0,
+        dailyLessons: isSameDay ? (savedStats.dailyLessons || 0) : 0,
+        dailyCorrect: isSameDay ? (savedStats.dailyCorrect || 0) : 0,
+        dailyMaxCombo: isSameDay ? (savedStats.dailyMaxCombo || 0) : 0,
+        dailyPerfectLessons: isSameDay ? (savedStats.dailyPerfectLessons || 0) : 0,
+        dailyFlipCards: isSameDay ? (savedStats.dailyFlipCards || 0) : 0,
+        dailyClozeAnswers: isSameDay ? (savedStats.dailyClozeAnswers || 0) : 0,
+        claimedQuests: isSameDay && Array.isArray(savedStats.claimedQuests) ? savedStats.claimedQuests : [],
+        chestClaimed: isSameDay ? Boolean(savedStats.chestClaimed) : false,
+        dailyDate: todayStr,
+        totalLessons: savedStats.totalLessons || 0,
+        perfectLessons: savedStats.perfectLessons || 0,
+        bestCombo: savedStats.bestCombo || 0,
+        aiDecksCreated: savedStats.aiDecksCreated || 0,
+        totalCorrect: savedStats.totalCorrect || 0,
+        totalAnswers: savedStats.totalAnswers || 0,
+        lastStudyDate: savedStats.lastStudyDate || null
+      },
+      profile: {
+        name: savedProfile.name || "Студент",
+        avatar: savedProfile.avatar || "",
+        loggedIn: savedProfile.loggedIn !== false
+      },
+      settings: {
+        theme: localStorage.getItem("axi_theme") || "light",
+        sound: savedSettings.sound !== false,
+        dailyGoal: savedSettings.dailyGoal || 50
+      },
+      stickers: JSON.parse(localStorage.getItem("axi_stickers") || "{}")
+    };
+
+    function getDailyQuestsList() {
+      const goal = state.settings.dailyGoal;
+      return [
+        { id: "q_xp", icon: ICONS.bolt, title: `Набери ${goal} XP за день`, cur: Math.min(state.stats.dailyXp, goal), max: goal, gems: 15 },
+        { id: "q_correct", icon: ICONS.target, title: "Дай 10 верных ответов", cur: Math.min(state.stats.dailyCorrect, 10), max: 10, gems: 15 },
+        { id: "q_flip", icon: ICONS.layers, title: "Разбери 6 карточек в режиме «Карточки»", cur: Math.min(state.stats.dailyFlipCards, 6), max: 6, gems: 15 },
+        { id: "q_cloze", icon: ICONS.code, title: "Впиши 4 ответа в режиме «Пропуск»", cur: Math.min(state.stats.dailyClozeAnswers, 4), max: 4, gems: 15 },
+        { id: "q_combo", icon: ICONS.flame, title: "Собери серию комбо x5", cur: Math.min(state.stats.dailyMaxCombo, 5), max: 5, gems: 20 },
+        { id: "q_lessons", icon: ICONS.book, title: "Пройди 2 урока полностью", cur: Math.min(state.stats.dailyLessons, 2), max: 2, gems: 20 },
+        { id: "q_perfect", icon: ICONS.star, title: "Закрой 1 урок без единой ошибки", cur: Math.min(state.stats.dailyPerfectLessons, 1), max: 1, gems: 25 }
+      ];
+    }
+
+    function syncQuestRewards() {
+      const quests = getDailyQuestsList();
+      let bonusGems = 0;
+      for (const q of quests) {
+        if (q.cur >= q.max && !state.stats.claimedQuests.includes(q.id)) {
+          state.stats.claimedQuests.push(q.id);
+          bonusGems += q.gems;
+        }
+      }
+      if (bonusGems > 0) {
+        state.stats.gems += bonusGems;
+        showToast(`Квест дня выполнен! +${bonusGems} кристаллов`);
+      }
+    }
+
+    function saveState() {
+      syncQuestRewards();
+      localStorage.setItem("axi_decks", JSON.stringify(state.decks));
+      localStorage.setItem("axi_stats", JSON.stringify(state.stats));
+      localStorage.setItem("axi_profile", JSON.stringify(state.profile));
+      localStorage.setItem("axi_settings", JSON.stringify(state.settings));
+      localStorage.setItem("axi_theme", state.settings.theme);
+      localStorage.setItem("axi_stickers", JSON.stringify(state.stickers));
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " Б";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " КБ";
+      return (bytes / 1048576).toFixed(1) + " МБ";
+    }
+
+    function mountStaticIcons() {
+      document.getElementById("header-menu-icon").innerHTML = ICONS.menu;
+      document.getElementById("btn-close-sidebar").innerHTML = ICONS.close;
+      document.getElementById("btn-close-modal").innerHTML = ICONS.close;
+      document.getElementById("btn-close-study").innerHTML = ICONS.close;
+      document.getElementById("ico-streak").innerHTML = ICONS.flame;
+      document.getElementById("ico-freeze").innerHTML = ICONS.shield;
+      document.getElementById("ico-gems").innerHTML = ICONS.gem;
+      document.getElementById("ico-xp").innerHTML = ICONS.bolt;
+      document.getElementById("ico-hearts").innerHTML = ICONS.heart;
+      document.getElementById("ico-search").innerHTML = ICONS.search;
+      document.getElementById("ico-upload").innerHTML = ICONS.upload;
+      document.getElementById("ico-trophy").innerHTML = ICONS.trophy;
+      document.getElementById("ico-avatar-pencil").innerHTML = ICONS.pencil;
+      document.getElementById("ico-shop-freeze").innerHTML = ICONS.shield;
+      document.getElementById("ico-shop-boost").innerHTML = ICONS.bolt;
+
+      document.getElementById("menu-upload-avatar").innerHTML = `${ICONS.upload}<span>Загрузить фото</span>`;
+      document.getElementById("menu-clear-avatar").innerHTML = `${ICONS.trash}<span>Удалить фото</span>`;
+
+      document.getElementById("nav-decks").innerHTML = `${ICONS.home}<span>Главная</span>`;
+      document.getElementById("nav-create").innerHTML = `${ICONS.plus}<span>Создать</span>`;
+      document.getElementById("nav-profile").innerHTML = `${ICONS.user}<span>Профиль</span>`;
+      document.getElementById("nav-settings").innerHTML = `${ICONS.settings}<span>Настройки</span>`;
+      document.getElementById("btn-logout").innerHTML = `${ICONS.logout}<span>Выйти</span>`;
+
+      document.getElementById("subtab-ai").innerHTML = `${ICONS.sparkles}<span>ИИ из файлов</span>`;
+      document.getElementById("subtab-list").innerHTML = `${ICONS.list}<span>Быстрый список</span>`;
+
+      document.getElementById("perks-head").innerHTML = `${ICONS.sparkles}<span>Почему учиться в Aksi круче</span>`;
+      document.getElementById("perks-list").innerHTML = `
+        <div class="perk-pill">${ICONS.check}<span>100% бесплатно без Pro-подписок</span></div>
+        <div class="perk-pill">${ICONS.sparkles}<span>Карточки из PDF, DOCX и фото</span></div>
+        <div class="perk-pill">${ICONS.layers}<span>3 режима для каждой колоды</span></div>
+        <div class="perk-pill">${ICONS.shield}<span>Бонусы и защита серии за опыт</span></div>
+      `;
+    }
+
+    // Боковое меню
+    const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
+
+    function openSidebar() { sidebar.classList.add("open"); backdrop.classList.add("open"); }
+    function closeSidebar() { sidebar.classList.remove("open"); backdrop.classList.remove("open"); }
+
+    document.getElementById("btn-toggle-sidebar").addEventListener("click", () => {
+      if (sidebar.classList.contains("open")) closeSidebar();
+      else openSidebar();
+    });
+    document.getElementById("btn-close-sidebar").addEventListener("click", closeSidebar);
+    backdrop.addEventListener("click", closeSidebar);
+
+    window.switchTab = function(tab) {
+      document.querySelectorAll(".side-item[data-tab]").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      ["decks", "create", "profile", "settings"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      closeSidebar();
+    };
+
+    document.querySelectorAll(".side-item[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Тема
+    function applyTheme() {
+      const dark = state.settings.theme === "dark";
+      document.documentElement.setAttribute("data-theme", state.settings.theme);
+      document.getElementById("theme-toggle").innerHTML = dark ? ICONS.sun : ICONS.moon;
+      document.getElementById("btn-setting-theme").textContent = dark ? "Светлая" : "Темная";
+    }
+    function toggleTheme() {
+      state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState();
+    }
+    document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+    document.getElementById("btn-setting-theme").addEventListener("click", toggleTheme);
+
+    function renderLogosAndHomeAxi() {
+      renderAxiElement(document.getElementById("header-logo-img"), "greeting");
+      renderAxiElement(document.getElementById("sidebar-logo-img"), "greeting");
+      renderAxiElement(document.getElementById("auth-axi-avatar"), "greeting");
+      updateFavicon();
+
+      const goal = state.settings.dailyGoal;
+      const pct = Math.min(100, Math.round((state.stats.dailyXp / goal) * 100));
+      let homeMood = "greeting";
+      if (pct >= 100) homeMood = "fun";
+      else if (state.stats.dailyXp > 0) homeMood = "chill";
+      renderAxiElement(document.getElementById("home-axi-avatar"), homeMood);
+    }
+
+    document.getElementById("home-axi-avatar").addEventListener("click", () => {
+      playTone("flip");
+      const item = pick(SLOGANS.tap);
+      const anim = (item.mood === "angry" || item.mood === "worried") ? "anim-shake" : "anim-jump";
+      renderAxiElement(document.getElementById("home-axi-avatar"), item.mood, anim);
+      document.getElementById("home-axi-text").textContent = item.text;
+    });
+
+    function renderDashboard() {
+      document.getElementById("stat-streak").textContent = state.stats.streak;
+      document.getElementById("stat-gems").textContent = state.stats.gems;
+      document.getElementById("stat-xp").textContent = state.stats.xp;
+
+      const freezeChip = document.getElementById("chip-freeze");
+      freezeChip.classList.toggle("hidden", state.stats.freezes <= 0);
+      document.getElementById("stat-freeze").textContent = state.stats.freezes;
+
+      const goal = state.settings.dailyGoal;
+      const pct = Math.min(100, Math.round((state.stats.dailyXp / goal) * 100));
+      document.getElementById("daily-goal-text").textContent = `${state.stats.dailyXp} / ${goal} XP`;
+      document.getElementById("daily-goal-bar").style.width = pct + "%";
+
+      if (pct >= 100) {
+        document.getElementById("home-axi-text").textContent = "Дневная цель закрыта! Акси впечатлен, серия в безопасности.";
+      }
+
+      const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+      const jsDay = new Date().getDay();
+      const todayIdx = jsDay === 0 ? 6 : jsDay - 1;
+      document.getElementById("week-strip").innerHTML = days.map((d, i) => {
+        const isToday = i === todayIdx;
+        const isDone = isToday ? state.stats.dailyXp > 0 : (i < todayIdx && i >= todayIdx - (state.stats.streak - 1));
+        return `
+          <div class="day-dot">
+            <div class="day-circle ${isDone ? 'done' : ''} ${isToday ? 'today' : ''}">
+              ${isDone ? ICONS.flame : ''}
+            </div>
+            <span>${d}</span>
+          </div>
+        `;
+      }).join("");
+
+      const quests = getDailyQuestsList();
+      const completedCount = quests.filter(q => q.cur >= q.max).length;
+      document.getElementById("quests-done-lbl").textContent = `${completedCount} / ${quests.length} готово`;
+
+      document.getElementById("quests-box").innerHTML = quests.map(q => {
+        const isDone = q.cur >= q.max;
+        const p = Math.round((q.cur / q.max) * 100);
+        return `
+          <div class="quest-item">
+            <div class="quest-icon ${isDone ? 'done' : ''}">${isDone ? ICONS.check : q.icon}</div>
+            <div class="quest-info">
+              <div class="quest-title">
+                <span>${q.title}</span>
+                <span class="quest-reward ${isDone ? 'done' : ''}">${isDone ? 'Получено +' + q.gems : '+' + q.gems + ' крист.'}</span>
+              </div>
+              <div class="duo-bar-track" style="height:10px;">
+                <div class="duo-bar-fill ${isDone ? 'gold' : ''}" style="width:${p}%;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const chestBox = document.getElementById("daily-chest-box");
+      const chestBtn = document.getElementById("btn-claim-chest");
+      const chestTitle = document.getElementById("chest-title");
+      const chestSub = document.getElementById("chest-sub");
+
+      if (state.stats.chestClaimed) {
+        chestBox.classList.remove("ready");
+        chestTitle.textContent = "Сундук Акси открыт";
+        chestSub.textContent = "Награда за сегодня получена. Приходи завтра за новым!";
+        chestBtn.disabled = true;
+        chestBtn.textContent = "Открыт";
+      } else if (completedCount >= 4) {
+        chestBox.classList.add("ready");
+        chestTitle.textContent = "Сундук Акси готов!";
+        chestSub.textContent = "Награда разблокирована: +35 кристаллов";
+        chestBtn.disabled = false;
+        chestBtn.textContent = "Забрать";
+      } else {
+        chestBox.classList.remove("ready");
+        chestTitle.textContent = "Сундук Акси дня";
+        chestSub.textContent = `Выполнено ${completedCount} из 4 квестов (+35 крист.)`;
+        chestBtn.disabled = true;
+        chestBtn.textContent = "Закрыт";
+      }
+    }
+
+    document.getElementById("btn-claim-chest").addEventListener("click", () => {
+      if (state.stats.chestClaimed) return;
+      state.stats.chestClaimed = true;
+      state.stats.gems += 35;
+      playTone("ok");
+      launchConfetti();
+      saveState();
+      showToast("Сундук открыт! +35 кристаллов");
+    });
+
+    function renderDecks() {
+      const query = (document.getElementById("deck-search").value || "").trim().toLowerCase();
+      const filtered = state.decks.filter(d => d.title.toLowerCase().includes(query));
+      document.getElementById("decks-count-lbl").textContent = `Всего: ${state.decks.length}`;
+
+      const list = document.getElementById("decks-list");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="duo-card span-full" style="text-align:center; color:var(--text-muted); font-weight:700;">Колод пока нет. Нажми «+ Новая», чтобы создать первую.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(deck => {
+        const total = deck.cards.length || 1;
+        const mastered = Math.min(deck.mastered || 0, total);
+        const pct = Math.round((mastered / total) * 100);
+        const iconSvg = ICONS[deck.icon] || ICONS.book;
+        return `
+          <div class="deck-card">
+            <div>
+              <div class="deck-head">
+                <div class="deck-left">
+                  <div class="deck-icon-box">${iconSvg}</div>
+                  <div>
+                    <h3 class="deck-title">${escapeHtml(deck.title)}</h3>
+                    <div class="deck-meta">Карточек: ${deck.cards.length} · Освоено: ${pct}%</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="icon-btn" onclick="openDeckModal('${deck.id}')" title="Список карточек">${ICONS.eye}</button>
+                  <button class="icon-btn del" onclick="deleteDeck('${deck.id}')" title="Удалить">${ICONS.trash}</button>
+                </div>
+              </div>
+
+              <div class="deck-progress">
+                <div class="duo-bar-track" style="height:10px;">
+                  <div class="duo-bar-fill" style="width:${pct}%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="deck-actions">
+              <button class="btn btn-primary" onclick="startStudy('${deck.id}', 'flip')">Карточки</button>
+              <button class="btn btn-blue" onclick="startStudy('${deck.id}', 'quiz')">Тест</button>
+              <button class="btn btn-secondary" onclick="startStudy('${deck.id}', 'cloze')">Пропуск</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    document.getElementById("deck-search").addEventListener("input", renderDecks);
+
+    window.openDeckModal = function(deckId) {
+      const deck = state.decks.find(d => d.id === deckId);
+      if (!deck) return;
+      document.getElementById("modal-deck-title").textContent = deck.title;
+      document.getElementById("modal-cards-list").innerHTML = deck.cards.map((c, i) => `
+        <div class="mini-card-row">
+          <div class="mini-q">${i + 1}. ${escapeHtml(c.front)}</div>
+          <div class="mini-a">${escapeHtml(c.back)}</div>
+        </div>
+      `).join("");
+      document.getElementById("deck-modal").classList.add("open");
+    };
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      document.getElementById("deck-modal").classList.remove("open");
+    });
+    document.getElementById("deck-modal").addEventListener("click", e => {
+      if (e.target.id === "deck-modal") document.getElementById("deck-modal").classList.remove("open");
+    });
+
+    window.deleteDeck = function(id) {
+      if (!confirm("Удалить эту колоду?")) return;
+      state.decks = state.decks.filter(d => d.id !== id);
+      saveState();
+      showToast("Колода удалена");
+    };
+
+    function renderGammaPicker() {
+      document.getElementById("gamma-picker").innerHTML = DECK_ICONS.map(key => `
+        <button type="button" class="gamma-opt ${key === selectedDeckIcon ? 'selected' : ''}" data-icon="${key}">
+          ${ICONS[key]}
+        </button>
+      `).join("");
+      document.querySelectorAll(".gamma-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedDeckIcon = btn.dataset.icon;
+          renderGammaPicker();
+        });
+      });
+    }
+
+    const customCountInput = document.getElementById("ai-count-custom");
+    const presetButtons = document.querySelectorAll(".count-preset-btn");
+    let selectedPresetCount = 10;
+
+    function syncPresetActiveState(val) {
+      presetButtons.forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.count) === Number(val));
+      });
+    }
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedPresetCount = Number(btn.dataset.count);
+        customCountInput.value = "";
+        syncPresetActiveState(selectedPresetCount);
+      });
+    });
+
+    customCountInput.addEventListener("input", () => {
+      const raw = customCountInput.value.trim();
+      if (raw !== "") {
+        selectedPresetCount = null;
+        syncPresetActiveState(Number(raw));
+      } else {
+        selectedPresetCount = 10;
+        syncPresetActiveState(10);
+      }
+    });
+
+    function getRequestedCardCount() {
+      const raw = customCountInput.value.trim();
+      let n = raw !== "" ? parseInt(raw, 10) : (selectedPresetCount || 10);
+      if (Number.isNaN(n) || n < 1) n = 1;
+      if (n > 50) n = 50;
+      if (raw !== "") customCountInput.value = String(n);
+      return n;
+    }
+
+    document.querySelectorAll(".subtab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".subtab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.mode;
+        document.getElementById("create-ai-panel").classList.toggle("hidden", mode !== "ai");
+        document.getElementById("create-list-panel").classList.toggle("hidden", mode !== "list");
+      });
+    });
+
+    // =========================================================================
+    // DRAG & DROP + ПАРСЕРЫ DOCX, PPTX, PDF, TXT И КАРТИНОК
+    // =========================================================================
+    let uploadedFiles = [];
+    const dropZone = document.getElementById("drop-zone");
+    const aiFileInput = document.getElementById("ai-file-input");
+
+    function addFiles(fileList) {
+      for (const file of Array.from(fileList)) {
+        if (uploadedFiles.length >= 6) {
+          showToast("Можно добавить до 6 файлов за раз");
+          break;
+        }
+        const isImg = file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|heic|heif|bmp)$/i.test(file.name);
+        const previewUrl = isImg ? URL.createObjectURL(file) : null;
+        uploadedFiles.push({ id: "f-" + Date.now() + Math.random(), file, previewUrl, isImg });
+      }
+      renderDroppedFiles();
+    }
+
+    function renderDroppedFiles() {
+      const container = document.getElementById("dropped-files-list");
+      if (!uploadedFiles.length) {
+        container.innerHTML = "";
+        return;
+      }
+      container.innerHTML = uploadedFiles.map(item => `
+        <div class="file-chip">
+          <div class="file-thumb">
+            ${item.isImg ? `<img src="${item.previewUrl}" alt="preview" />` : ICONS.file}
+          </div>
+          <div class="file-info">
+            <div class="file-name">${escapeHtml(item.file.name)}</div>
+            <div class="file-size">${formatBytes(item.file.size)}</div>
+          </div>
+          <button type="button" class="icon-btn del" onclick="removeDroppedFile('${item.id}')" title="Убрать">${ICONS.close}</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeDroppedFile = function(id) {
+      const item = uploadedFiles.find(x => x.id === id);
+      if (item && item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      uploadedFiles = uploadedFiles.filter(x => x.id !== id);
+      renderDroppedFiles();
+    };
+
+    dropZone.addEventListener("click", () => aiFileInput.click());
+    aiFileInput.addEventListener("change", e => {
+      if (e.target.files.length) addFiles(e.target.files);
+      e.target.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(ev => {
+      dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach(ev => {
+      dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove("dragover");
+      });
+    });
+    dropZone.addEventListener("drop", e => {
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        addFiles(e.dataTransfer.files);
+      }
+    });
+
+    document.addEventListener("paste", e => {
+      if (document.getElementById("view-create").classList.contains("hidden")) return;
+      if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length) {
+        addFiles(e.clipboardData.files);
+        showToast("Файл вставлен из буфера");
+      }
+    });
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function extractDocxText(file) {
+      if (typeof JSZip === "undefined") throw new Error("Библиотека распаковки не загрузилась");
+      const arrayBuffer = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const docXmlFile = zip.file("word/document.xml");
+      if (!docXmlFile) throw new Error("Не удалось прочитать структуру DOCX файла");
+      const xmlText = await docXmlFile.async("string");
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+      const paragraphs = Array.from(xmlDoc.getElementsByTagName("w:p"));
+      const lines = paragraphs.map(p => {
+        const texts = Array.from(p.getElementsByTagName("w:t")).map(t => t.textContent);
+        return texts.join("");
+      }).filter(line => line.trim().length > 0);
+      return lines.join("\n");
+    }
+
+    async function extractPptxText(file) {
+      if (typeof JSZip === "undefined") throw new Error("Библиотека распаковки не загрузилась");
+      const arrayBuffer = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const slideNames = Object.keys(zip.files)
+        .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+        .sort((a, b) => Number(a.match(/slide(\d+)\.xml/i)[1]) - Number(b.match(/slide(\d+)\.xml/i)[1]));
+
+      if (!slideNames.length) throw new Error("В презентации PPTX не найдены слайды");
+      const parser = new DOMParser();
+      const result = [];
+
+      for (let i = 0; i < slideNames.length; i++) {
+        const xmlText = await zip.file(slideNames[i]).async("string");
+        const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+        const textNodes = Array.from(xmlDoc.getElementsByTagName("a:t")).map(t => t.textContent);
+        const slideText = textNodes.join(" ").replace(/\s+/g, " ").trim();
+        if (slideText) result.push(`Слайд ${i + 1}: ${slideText}`);
+      }
+      return result.join("\n");
+    }
+
+    function compressPhotoForAI(file, maxSide = 1600) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            resolve({ mimeType: "image/jpeg", data: dataUrl.split(",")[1], name: file.name });
+          };
+          img.onerror = () => {
+            readFileAsBase64(file).then(b64 => {
+              resolve({ mimeType: file.type || "image/jpeg", data: b64, name: file.name });
+            }).catch(reject);
+          };
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("btn-generate-ai").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-generate-ai");
+      const title = document.getElementById("deck-title-input").value.trim() || "ИИ-колода";
+      const count = getRequestedCardCount();
+
+      if (!uploadedFiles.length) {
+        return showToast("Перетащи хотя бы один файл или картинку");
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Акси изучает материалы...";
+
+      try {
+        let combinedText = "";
+        const mediaFiles = [];
+
+        for (const item of uploadedFiles) {
+          const f = item.file;
+          const lowerName = f.name.toLowerCase();
+
+          if (lowerName.endsWith(".docx")) {
+            const docText = await extractDocxText(f);
+            if (!docText.trim()) throw new Error(`Файл ${f.name} оказался пустым`);
+            combinedText += `\n\n--- Документ ${f.name} ---\n` + docText;
+          } else if (lowerName.endsWith(".pptx")) {
+            const pptText = await extractPptxText(f);
+            if (!pptText.trim()) throw new Error(`Презентация ${f.name} не содержит текста`);
+            combinedText += `\n\n--- Презентация ${f.name} ---\n` + pptText;
+          } else if (f.type.startsWith("text/") || /\.(txt|md|csv|json|html|htm|rtf)$/i.test(lowerName)) {
+            combinedText += `\n\n--- Файл ${f.name} ---\n` + await f.text();
+          } else if (item.isImg) {
+            const compressed = await compressPhotoForAI(f, 1600);
+            mediaFiles.push(compressed);
+          } else if (f.type === "application/pdf" || lowerName.endsWith(".pdf")) {
+            const base64 = await readFileAsBase64(f);
+            mediaFiles.push({
+              mimeType: "application/pdf",
+              data: base64,
+              name: f.name
+            });
+          } else {
+            throw new Error(`Формат файла "${f.name}" пока не поддерживается. Используй PDF, DOCX, PPTX, TXT или картинки.`);
+          }
+        }
+
+        const headers = {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        };
+        if (SUPABASE_KEY.startsWith("eyJ")) {
+          headers["Authorization"] = `Bearer ${SUPABASE_KEY}`;
+        }
+
+        const res = await fetch(`${SUPABASE_BASE_URL}/functions/v1/generate-cards`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            text: combinedText.trim(),
+            files: mediaFiles,
+            count
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || errData.message || `Ошибка сервера: ${res.status}`);
+        }
+
+        const cards = await res.json();
+        if (!Array.isArray(cards) || !cards.length) {
+          throw new Error("Нейросеть вернула пустой список карточек");
+        }
+
+        state.decks.unshift({ id: "deck-" + Date.now(), icon: selectedDeckIcon, title, mastered: 0, cards });
+        state.stats.aiDecksCreated += 1;
+        saveState();
+
+        uploadedFiles.forEach(x => { if (x.previewUrl) URL.revokeObjectURL(x.previewUrl); });
+        uploadedFiles = [];
+        renderDroppedFiles();
+        document.getElementById("deck-title-input").value = "";
+        switchTab("decks");
+        showToast(`Создано карточек: ${cards.length}`);
+      } catch (err) {
+        alert("Ошибка генерации: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Сгенерировать с Акси";
+      }
+    });
+
+    document.getElementById("btn-create-list").addEventListener("click", () => {
+      const title = document.getElementById("deck-title-input").value.trim() || "Новая колода";
+      const raw = document.getElementById("list-notes-input").value.trim();
+      if (!raw) return showToast("Вставь хотя бы одну пару Вопрос ; Ответ");
+
+      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        const parts = line.split(";");
+        if (parts.length >= 2) {
+          const front = parts[0].trim();
+          const back = parts.slice(1).join(";").trim();
+          parsed.push({
+            front,
+            back,
+            cloze: `${front}: {{${back.split(" ")[0]}}}`,
+            distractors: [],
+            axi_hint: "Вспомни свой конспект."
+          });
+        }
+      }
+      if (!parsed.length) return showToast("Разделяй вопрос и ответ знаком ;");
+
+      parsed.forEach((c, idx) => {
+        const others = parsed.filter((_, i) => i !== idx).map(x => x.back);
+        c.distractors = others.sort(() => Math.random() - 0.5).slice(0, 3);
+      });
+
+      state.decks.unshift({ id: "deck-" + Date.now(), icon: selectedDeckIcon, title, mastered: 0, cards: parsed });
+      saveState();
+      document.getElementById("deck-title-input").value = "";
+      document.getElementById("list-notes-input").value = "";
+      switchTab("decks");
+      showToast(`Колода создана (${parsed.length} карт.)`);
+    });
+
+    // =========================================================================
+    // ПРОФИЛЬ, МАГАЗИН БОНУСОВ И 10 ДОСТИЖЕНИЙ
+    // =========================================================================
+    function getLeagueInfo(xp) {
+      if (xp >= 1000) return { name: "Легендарная лига Акси", next: 2000 };
+      if (xp >= 500) return { name: "Алмазная лига Aksi", next: 1000 };
+      if (xp >= 200) return { name: "Изумрудная лига Aksi", next: 500 };
+      if (xp >= 100) return { name: "Серебряная лига", next: 200 };
+      return { name: "Бронзовая лига", next: 100 };
+    }
+
+    function renderAvatarContent(el) {
+      if (state.profile.avatar) {
+        el.innerHTML = `<img src="${state.profile.avatar}" alt="Avatar" />`;
+      } else {
+        el.textContent = (state.profile.name || "A").trim().slice(0, 1).toUpperCase();
+      }
+    }
+
+    function renderProfile() {
+      renderAvatarContent(document.getElementById("side-user-avatar"));
+      renderAvatarContent(document.getElementById("prof-avatar-content"));
+
+      const xp = state.stats.xp;
+      const league = getLeagueInfo(xp);
+
+      document.getElementById("side-user-name").textContent = state.profile.name;
+      document.getElementById("side-user-league").textContent = league.name;
+      document.getElementById("prof-display-name").textContent = state.profile.name;
+      document.getElementById("inp-profile-name").value = state.profile.name;
+
+      document.getElementById("menu-clear-avatar").classList.toggle("hidden", !state.profile.avatar);
+
+      document.getElementById("shop-freeze-count").textContent = state.stats.freezes;
+      const freezeBtn = document.getElementById("btn-buy-freeze");
+      freezeBtn.disabled = state.stats.freezes >= 2 || state.stats.gems < 40;
+      freezeBtn.textContent = state.stats.freezes >= 2 ? "Максимум" : "40 крист.";
+
+      document.getElementById("shop-boost-status").textContent = state.stats.xpBoostActive ? "активен" : "нет";
+      const boostBtn = document.getElementById("btn-buy-boost");
+      boostBtn.disabled = state.stats.xpBoostActive || state.stats.gems < 30;
+      boostBtn.textContent = state.stats.xpBoostActive ? "Активен" : "30 крист.";
+
+      const acc = state.stats.totalAnswers > 0
+        ? Math.round((state.stats.totalCorrect / state.stats.totalAnswers) * 100)
+        : 100;
+
+      document.getElementById("league-name").textContent = league.name;
+      document.getElementById("league-sub").textContent = `До следующей лиги: ${Math.max(0, league.next - xp)} XP`;
+
+      document.getElementById("profile-stats-grid").innerHTML = `
+        <div class="stat-tile">
+          <div class="stat-tile-icon" style="color:var(--orange);">${ICONS.flame}</div>
+          <div><div class="stat-tile-val">${state.stats.streak}</div><div class="stat-tile-lbl">Дней подряд</div></div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-icon">${ICONS.bolt}</div>
+          <div><div class="stat-tile-val">${xp}</div><div class="stat-tile-lbl">Всего XP</div></div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-icon" style="color:var(--blue);">${ICONS.target}</div>
+          <div><div class="stat-tile-val">${acc}%</div><div class="stat-tile-lbl">Точность</div></div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-icon">${ICONS.book}</div>
+          <div><div class="stat-tile-val">${state.stats.totalLessons}</div><div class="stat-tile-lbl">Уроков пройдено</div></div>
+        </div>
+      `;
+
+      const totalCards = state.decks.reduce((sum, d) => sum + (d.cards?.length || 0), 0);
+      const achievements = [
+        { icon: ICONS.bolt, name: "Первый шаг", desc: "Пройди 1 урок", ok: state.stats.totalLessons >= 1 },
+        { icon: ICONS.star, name: "Снайпер", desc: "Урок без ошибок", ok: state.stats.perfectLessons >= 1 },
+        { icon: ICONS.flame, name: "Огонь горит", desc: "Стрик 3 дня", ok: state.stats.streak >= 3 },
+        { icon: ICONS.shield, name: "Несгибаемый", desc: "Стрик 7 дней", ok: state.stats.streak >= 7 },
+        { icon: ICONS.target, name: "Мастер комбо", desc: "Серия x10 подряд", ok: state.stats.bestCombo >= 10 },
+        { icon: ICONS.sparkles, name: "ИИ-алхимик", desc: "Создай колоду из файлов", ok: state.stats.aiDecksCreated >= 1 },
+        { icon: ICONS.layers, name: "Архитектор", desc: "Собери 5+ колод", ok: state.decks.length >= 5 },
+        { icon: ICONS.book, name: "Энциклопедия", desc: "30+ карточек в базе", ok: totalCards >= 30 },
+        { icon: ICONS.gem, name: "Кладоискатель", desc: "Накопи 150 кристаллов", ok: state.stats.gems >= 150 },
+        { icon: ICONS.crown, name: "Легенда Aksi", desc: "Набери 1000 XP", ok: state.stats.xp >= 1000 }
+      ];
+
+      const unlockedCount = achievements.filter(a => a.ok).length;
+      document.getElementById("ach-count-lbl").textContent = `Открыто: ${unlockedCount} из ${achievements.length}`;
+
+      document.getElementById("achievements-grid").innerHTML = achievements.map(a => `
+        <div class="ach-card ${a.ok ? 'unlocked' : ''}">
+          <div class="ach-icon">${a.icon}</div>
+          <div class="ach-name">${a.name}</div>
+          <div class="ach-desc">${a.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btn-buy-freeze").addEventListener("click", () => {
+      if (state.stats.freezes >= 2 || state.stats.gems < 40) return;
+      state.stats.gems -= 40;
+      state.stats.freezes += 1;
+      playTone("ok");
+      saveState();
+      showToast("Заморозка стрика куплена!");
+    });
+
+    document.getElementById("btn-buy-boost").addEventListener("click", () => {
+      if (state.stats.xpBoostActive || state.stats.gems < 30) return;
+      state.stats.gems -= 30;
+      state.stats.xpBoostActive = true;
+      playTone("ok");
+      saveState();
+      showToast("Двойной опыт x2 активирован на следующий урок!");
+    });
+
+    function compressImageFile(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/png", 0.9));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const avatarWrap = document.getElementById("avatar-edit-wrap");
+    document.getElementById("btn-avatar-trigger").addEventListener("click", e => {
+      e.stopPropagation();
+      avatarWrap.classList.toggle("menu-open");
+    });
+    document.addEventListener("click", e => {
+      if (!avatarWrap.contains(e.target)) avatarWrap.classList.remove("menu-open");
+    });
+
+    document.getElementById("menu-upload-avatar").addEventListener("click", () => {
+      avatarWrap.classList.remove("menu-open");
+      document.getElementById("file-avatar-input").click();
+    });
+    document.getElementById("menu-clear-avatar").addEventListener("click", () => {
+      avatarWrap.classList.remove("menu-open");
+      state.profile.avatar = "";
+      saveState();
+      showToast("Аватарка удалена");
+    });
+
+    document.getElementById("file-avatar-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 200, dataUrl => {
+        state.profile.avatar = dataUrl;
+        saveState();
+        showToast("Аватарка обновлена");
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-save-profile").addEventListener("click", () => {
+      state.profile.name = document.getElementById("inp-profile-name").value.trim() || "Студент";
+      saveState();
+      showToast("Имя сохранено");
+    });
+
+    // Настройки и эмоции
+    let activeStickerKey = null;
+
+    function renderSettings() {
+      document.getElementById("btn-setting-sound").textContent = state.settings.sound ? "Вкл" : "Выкл";
+      document.getElementById("setting-daily-goal").value = String(state.settings.dailyGoal);
+
+      const grid = document.getElementById("sticker-grid");
+      grid.innerHTML = AXI_MOODS_UI.map(m => `
+        <div class="sticker-slot" data-mood="${m.key}">
+          <div class="sticker-preview" id="prev-mood-${m.key}"></div>
+          <div class="sticker-lbl">${m.label}</div>
+        </div>
+      `).join("");
+
+      AXI_MOODS_UI.forEach(m => {
+        renderAxiElement(document.getElementById(`prev-mood-${m.key}`), m.key);
+      });
+
+      grid.querySelectorAll(".sticker-slot").forEach(slot => {
+        slot.addEventListener("click", () => {
+          activeStickerKey = slot.dataset.mood;
+          document.getElementById("file-sticker-input").click();
+        });
+      });
+    }
+
+    document.getElementById("file-sticker-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file || !activeStickerKey) return;
+      compressImageFile(file, 220, dataUrl => {
+        state.stickers[activeStickerKey] = dataUrl;
+        saveState();
+        showToast("Стикер эмоции обновлен");
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-setting-sound").addEventListener("click", () => {
+      state.settings.sound = !state.settings.sound;
+      saveState();
+    });
+
+    document.getElementById("setting-daily-goal").addEventListener("change", e => {
+      state.settings.dailyGoal = Number(e.target.value);
+      saveState();
+      showToast("Дневная цель обновлена");
+    });
+
+    document.getElementById("btn-reset-stats").addEventListener("click", () => {
+      if (!confirm("Сбросить XP, стрик и статистику? Колоды останутся.")) return;
+      state.stats = {
+        streak: 1, xp: 0, gems: 50, freezes: 1, xpBoostActive: false,
+        dailyXp: 0, dailyLessons: 0, dailyCorrect: 0, dailyMaxCombo: 0, dailyPerfectLessons: 0,
+        dailyFlipCards: 0, dailyClozeAnswers: 0,
+        claimedQuests: [], chestClaimed: false, dailyDate: todayStr,
+        totalLessons: 0, perfectLessons: 0, bestCombo: 0, aiDecksCreated: 0,
+        totalCorrect: 0, totalAnswers: 0, lastStudyDate: null
+      };
+      saveState();
+      showToast("Прогресс сброшен");
+    });
+
+    function doLogout() {
+      if (!confirm("Выйти из аккаунта?")) return;
+      state.profile.loggedIn = false;
+      closeSidebar();
+      saveState();
+      document.getElementById("auth-name-input").value = state.profile.name;
+      document.getElementById("auth-screen").classList.add("open");
+    }
+    document.getElementById("btn-logout").addEventListener("click", doLogout);
+    document.getElementById("btn-settings-logout").addEventListener("click", doLogout);
+
+    document.getElementById("btn-login-submit").addEventListener("click", () => {
+      const name = document.getElementById("auth-name-input").value.trim();
+      if (name) state.profile.name = name;
+      state.profile.loggedIn = true;
+      saveState();
+      document.getElementById("auth-screen").classList.remove("open");
+      showToast(`С возвращением, ${state.profile.name}!`);
+    });
+
+    // =========================================================================
+    // ИГРОВОЙ ДВИЖОК
+    // =========================================================================
+    let session = null;
+
+    window.startStudy = function(deckId, mode) {
+      const deck = state.decks.find(d => d.id === deckId);
+      if (!deck || !deck.cards.length) return;
+
+      session = {
+        deck,
+        mode,
+        index: 0,
+        correct: 0,
+        mistakes: 0,
+        combo: 0,
+        hearts: 5,
+        earnedXp: 0,
+        multiplier: state.stats.xpBoostActive ? 2 : 1,
+        cards: [...deck.cards].sort(() => Math.random() - 0.5)
+      };
+
+      hideFeedback();
+      document.getElementById("study-overlay").classList.add("open");
+      renderStudyStep();
+    };
+
+    document.getElementById("btn-close-study").addEventListener("click", () => {
+      hideFeedback();
+      document.getElementById("study-overlay").classList.remove("open");
+      session = null;
+    });
+
+    function setStudyAxi(mood, text, anim = "") {
+      renderAxiElement(document.getElementById("study-axi-avatar"), mood, anim);
+      document.getElementById("study-axi-text").textContent = text;
+    }
+
+    function showFeedback(isOk, title, sub) {
+      const sheet = document.getElementById("feedback-sheet");
+      sheet.className = `feedback-sheet open ${isOk ? 'ok' : 'bad'}`;
+      document.getElementById("feedback-title").textContent = title;
+      document.getElementById("feedback-sub").textContent = sub;
+      const btn = document.getElementById("btn-feedback-next");
+      btn.className = isOk ? "btn btn-primary" : "btn btn-danger";
+    }
+
+    function hideFeedback() {
+      document.getElementById("feedback-sheet").classList.remove("open");
+    }
+
+    document.getElementById("btn-feedback-next").addEventListener("click", () => {
+      hideFeedback();
+      if (!session) return;
+      session.index++;
+      renderStudyStep();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!session) return;
+      const feedbackOpen = document.getElementById("feedback-sheet").classList.contains("open");
+      if (feedbackOpen && e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btn-feedback-next").click();
+        return;
+      }
+      if (!feedbackOpen && session.mode === "quiz" && ["1", "2", "3", "4"].includes(e.key)) {
+        const btns = document.querySelectorAll(".option-btn");
+        const target = btns[Number(e.key) - 1];
+        if (target) target.click();
+      }
+    });
+
+    function recordCorrect(baseXp) {
+      const gained = baseXp * session.multiplier;
+      session.correct++;
+      session.combo++;
+      session.earnedXp += gained;
+      state.stats.dailyCorrect++;
+      state.stats.totalCorrect++;
+      state.stats.totalAnswers++;
+      if (session.mode === "flip") state.stats.dailyFlipCards++;
+      if (session.mode === "cloze") state.stats.dailyClozeAnswers++;
+      if (session.combo > state.stats.dailyMaxCombo) state.stats.dailyMaxCombo = session.combo;
+      if (session.combo > state.stats.bestCombo) state.stats.bestCombo = session.combo;
+      return gained;
+    }
+
+    function recordWrong() {
+      session.combo = 0;
+      session.mistakes++;
+      state.stats.totalAnswers++;
+    }
+
+    function renderStudyStep() {
+      const total = session.cards.length;
+      const pct = Math.round((session.index / total) * 100);
+      document.getElementById("study-progress").style.width = pct + "%";
+      document.getElementById("study-hearts").textContent = session.hearts;
+
+      const badges = [];
+      if (session.multiplier > 1) {
+        badges.push(`<div class="boost-badge">${ICONS.bolt}<span>ДВОЙНОЙ ОПЫТ x2</span></div>`);
+      }
+      if (session.combo >= 2) {
+        badges.push(`<div class="combo-badge">${ICONS.flame}<span>КОМБО x${session.combo}</span></div>`);
+      }
+      document.getElementById("combo-wrap").innerHTML = badges.join("");
+
+      const stage = document.getElementById("study-stage");
+
+      if (session.index >= total || session.hearts <= 0) {
+        const won = session.hearts > 0;
+        document.getElementById("study-progress").style.width = won ? "100%" : pct + "%";
+
+        if (won) {
+          playTone("ok");
+          launchConfetti();
+          state.stats.xp += session.earnedXp;
+          state.stats.dailyXp += session.earnedXp;
+          state.stats.dailyLessons += 1;
+          state.stats.totalLessons += 1;
+          state.stats.gems += 10;
+
+          if (session.mistakes === 0) {
+            state.stats.dailyPerfectLessons += 1;
+            state.stats.perfectLessons += 1;
+          }
+          if (session.multiplier > 1) {
+            state.stats.xpBoostActive = false;
+          }
+          if (state.stats.lastStudyDate !== todayStr) {
+            state.stats.streak += 1;
+            state.stats.lastStudyDate = todayStr;
+          }
+
+          session.deck.mastered = Math.min(session.deck.cards.length, (session.deck.mastered || 0) + session.correct);
+          saveState();
+          setStudyAxi("fun", session.mistakes === 0
+            ? "Идеально! Ни единой ошибки за весь урок!"
+            : "Урок пройден! Твой мозг только что стал сильнее.", "anim-jump");
+        } else {
+          playTone("bad");
+          setStudyAxi("sad", "Сердца закончились... Акси расстроен, но верит в реванш.", "anim-shake");
+        }
+
+        stage.innerHTML = `
+          <div class="duo-card" style="text-align:center; padding: 30px 20px;">
+            <h2 style="margin: 0 0 8px; font-weight:900;">${won ? (session.mistakes === 0 ? 'Идеальный урок!' : 'Урок завершен!') : 'Попробуй еще раз'}</h2>
+            <p style="color: var(--text-muted); font-weight: 800; margin-bottom: 22px;">
+              Верно: ${session.correct} из ${total} · Опыт: +${session.earnedXp} XP ${won ? '· +10 кристаллов' : ''}
+            </p>
+            <button class="btn btn-primary" onclick="document.getElementById('btn-close-study').click()">Продолжить</button>
+          </div>
+        `;
+        return;
+      }
+
+      const card = session.cards[session.index];
+      const startMood = session.combo >= 3 ? "cool" : (session.hearts <= 2 ? "worried" : "thinking");
+      setStudyAxi(startMood, "Не торопись. Думай и бей точно в цель.");
+
+      if (session.mode === "flip") {
+        const xpGain = 10 * session.multiplier;
+        stage.innerHTML = `
+          <div class="flip-scene" id="flip-scene">
+            <div class="flip-card" id="flip-card">
+              <div class="flip-face">
+                <span class="face-tag">Вопрос (нажми чтобы перевернуть)</span>
+                <div class="face-text">${escapeHtml(card.front)}</div>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="face-tag" style="color: var(--accent);">Ответ</span>
+                <div class="face-text">${escapeHtml(card.back)}</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-bottom: 12px;">
+            <button class="btn btn-secondary" id="btn-hint">Подсказка Акси</button>
+          </div>
+          <div class="row-2">
+            <button class="btn btn-danger" id="btn-dont-know">Повторить</button>
+            <button class="btn btn-primary" id="btn-know">Знаю (+${xpGain} XP)</button>
+          </div>
+        `;
+
+        document.getElementById("flip-scene").addEventListener("click", () => {
+          playTone("flip");
+          document.getElementById("flip-card").classList.toggle("flipped");
+        });
+        document.getElementById("btn-hint").addEventListener("click", () => {
+          setStudyAxi("thinking", card.axi_hint || "Попробуй разбить вопрос на части.", "anim-jump");
+        });
+        document.getElementById("btn-dont-know").addEventListener("click", () => {
+          playTone("bad");
+          recordWrong();
+          session.cards.push(card);
+          session.index++;
+          setStudyAxi("sad", pick(SLOGANS.wrong), "anim-shake");
+          renderStudyStep();
+        });
+        document.getElementById("btn-know").addEventListener("click", () => {
+          playTone("ok");
+          recordCorrect(10);
+          session.index++;
+          renderStudyStep();
+        });
+      }
+
+      if (session.mode === "quiz") {
+        let distractors = Array.isArray(card.distractors) ? [...card.distractors] : [];
+        if (distractors.length < 3) {
+          const fallback = session.deck.cards.filter(c => c.back !== card.back).map(c => c.back);
+          distractors = [...distractors, ...fallback].slice(0, 3);
+        }
+        const options = [card.back, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
+
+        stage.innerHTML = `
+          <div class="quiz-title">${escapeHtml(card.front)}</div>
+          <div class="options-grid">
+            ${options.map((opt, idx) => `
+              <button class="option-btn" data-val="${escapeHtml(opt)}">
+                <span class="opt-key">${idx + 1}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        let answered = false;
+        document.querySelectorAll(".option-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (answered) return;
+            answered = true;
+            if (btn.dataset.val === card.back) {
+              btn.classList.add("correct");
+              playTone("ok");
+              const gained = recordCorrect(15);
+              const mood = session.combo >= 2 ? "cool" : "happy";
+              const msg = session.combo >= 2 ? pick(SLOGANS.combo) : pick(SLOGANS.correct);
+              setStudyAxi(mood, msg, "anim-jump");
+              showFeedback(true, `${pick(SLOGANS.correct)} +${gained} XP`, session.combo >= 2 ? `Комбо x${session.combo}!` : "Верный ответ.");
+            } else {
+              btn.classList.add("wrong");
+              playTone("bad");
+              recordWrong();
+              session.hearts--;
+              document.getElementById("study-hearts").textContent = session.hearts;
+              document.querySelectorAll(".option-btn").forEach(b => {
+                if (b.dataset.val === card.back) b.classList.add("correct");
+              });
+              const badMood = session.hearts <= 1 ? "angry" : (session.hearts === 2 ? "worried" : "surprised");
+              setStudyAxi(badMood, pick(SLOGANS.wrong), "anim-shake");
+              showFeedback(false, "Не совсем так", `Правильный ответ: ${card.back}`);
+            }
+          });
+        });
+      }
+
+      if (session.mode === "cloze") {
+        const rawCloze = card.cloze || `${card.front}: {{${card.back}}}`;
+        const match = rawCloze.match(/\{\{(.*?)\}\}/);
+        const answerWord = match ? match[1].trim() : card.back.trim();
+        const displaySentence = rawCloze.replace(/\{\{.*?\}\}/, "________");
+
+        stage.innerHTML = `
+          <div class="quiz-title">${escapeHtml(displaySentence)}</div>
+          <label for="cloze-input">Впиши пропущенное слово</label>
+          <input type="text" id="cloze-input" placeholder="Твой ответ..." autocomplete="off" />
+          <button class="btn btn-primary" id="btn-check-cloze">Проверить</button>
+        `;
+
+        const input = document.getElementById("cloze-input");
+        const btn = document.getElementById("btn-check-cloze");
+
+        btn.addEventListener("click", () => {
+          const userVal = input.value.trim().toLowerCase();
+          if (!userVal) return showToast("Сначала впиши ответ");
+          input.disabled = true;
+          btn.disabled = true;
+
+          if (userVal === answerWord.toLowerCase()) {
+            playTone("ok");
+            const gained = recordCorrect(20);
+            setStudyAxi(session.combo >= 2 ? "cool" : "happy", pick(SLOGANS.correct), "anim-jump");
+            showFeedback(true, `${pick(SLOGANS.correct)} +${gained} XP`, `Пропущенное слово: ${answerWord}`);
+          } else {
+            playTone("bad");
+            recordWrong();
+            session.hearts--;
+            document.getElementById("study-hearts").textContent = session.hearts;
+            const badMood = session.hearts <= 1 ? "angry" : (session.hearts === 2 ? "worried" : "surprised");
+            setStudyAxi(badMood, pick(SLOGANS.wrong), "anim-shake");
+            showFeedback(false, "Почти получилось", `Правильный ответ: ${answerWord}`);
+          }
+        });
+      }
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderLogosAndHomeAxi();
+      renderDashboard();
+      renderDecks();
+      renderProfile();
+      renderSettings();
+      if (!state.profile.loggedIn) {
+        document.getElementById("auth-screen").classList.add("open");
+      }
+    }
+
+    mountStaticIcons();
+    renderGammaPicker();
+    syncPresetActiveState(selectedPresetCount);
+    document.getElementById("home-axi-text").textContent = pick(SLOGANS.home);
+    renderAll();
+  </script>
+</body>
+</html>
